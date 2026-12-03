@@ -3,24 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My summary | SMART Patient App</title>
+ <title>MyMedBridge | Medication Safety</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+   <link rel="stylesheet" href="./style.css">
   </style>
 </head>
 <body>
   <main>
-    <h1>My summary</h1>
+    <header class="app-header">
+  <h1>💊 MyMedBridge</h1>
+  <p>
+    Bridging the gap between patients,
+    medications, and safer care.
+  </p>
+</header>
 
     <section id="signed-out">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
@@ -33,13 +31,50 @@
     <section id="record" hidden>
       <h2>Patient</h2>
       <p id="identity"></p>
+<div class="dashboard">
 
+  <div class="stat-card">
+    💊
+    <strong id="med-count">—</strong>
+    Medication Records
+  </div>
+
+  <div class="stat-card">
+    📋
+    <strong id="condition-count">—</strong>
+    Health Conditions
+  </div>
+
+  <div class="stat-card alert">
+    ⚠️
+    <strong id="allergy-count">—</strong>
+    Allergy Records
+  </div>
+
+</div>
       <h2>Problems</h2>
       <ul id="problems"></ul>
       <h2>Allergies</h2>
       <ul id="allergies"></ul>
       <h2>Medications</h2>
       <ul id="medications"></ul>
+      <section class="safety-card">
+
+  <h2>🛡️ Medication Safety Review</h2>
+
+  <p>
+    Review your prescribed medications and
+    discuss any differences between your
+    prescriptions and the medications you
+    actually take with your healthcare team.
+  </p>
+
+  <p class="muted">
+    Medication reconciliation status:
+    Not yet assessed.
+  </p>
+
+</section>
       <h2>Immunizations</h2>
       <ul id="immunizations"></ul>
       <h2>Results</h2>
@@ -58,6 +93,15 @@
     </section>
 
     <p id="error" class="error" hidden></p>
+    <footer class="app-footer">
+  <strong>MyMedBridge</strong>
+
+  <p>Developed by Gerlinda Desrosiers</p>
+
+  <p>SMART on FHIR | HL7 Break the Code</p>
+
+  <p>Educational Prototype</p>
+</footer>
   </main>
   <script>
     var params = new URLSearchParams(location.search);
@@ -116,6 +160,14 @@
     }
 
     function showSummary(data) {
+      document.getElementById("med-count")
+  .textContent = data.medications.length;
+
+document.getElementById("condition-count")
+  .textContent = data.problems.length;
+
+document.getElementById("allergy-count")
+  .textContent = data.allergies.length;
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       var patient = data.patient;
@@ -127,7 +179,21 @@
       ].join(" · ");
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
+      fillList("medications", data.medications, function (item) {
+
+  var name = medicationName(item);
+
+  var instructions = (item.dosageInstruction || [])
+    .map(function (dose) {
+      return dose.text;
+    })
+    .filter(Boolean)
+    .join("; ");
+
+  return name + " — " +
+    (instructions || "Dosage instructions not available");
+
+});
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
       fillList("results", data.results, resultLine);
     }
