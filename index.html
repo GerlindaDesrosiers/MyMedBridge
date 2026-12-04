@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>MyMedBridge 2.0 | Patient Portal</title>
+ <title>MyMedBridge 2.3 | Patient Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="./style.css">
 <style>[hidden]{display:none!important} #allergy-form label{display:block;margin:8px 0} #allergy-form input{font:inherit;max-width:100%} </style>
 <style>
-:root{--bg:#edf5f7;--card:#fff;--ink:#142d43;--accent:#087f83} body{background:var(--bg);color:var(--ink);font:16px system-ui;margin:0} main{max-width:1000px;margin:auto;padding:18px} .app-header{background:#142d43;color:white;padding:24px;border-radius:18px} #record>section,#record>ul,.dashboard,.panel{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;margin:12px 0} #record>ul{padding-left:36px} button,.primary-button{background:var(--accent);color:white;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:4px} input,select,textarea{font:inherit;padding:8px;max-width:100%;box-sizing:border-box} label{display:block;margin:8px 0} nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0} nav a{color:var(--ink);padding:8px;border:1px solid #789;border-radius:8px} .dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px} .stat-card{background:var(--card);color:var(--ink);padding:12px} .stat-card strong{display:block;font-size:1.6em} .dark{--bg:#101d29;--card:#203447;--ink:#f0f7fa;--accent:#087f83} .large{font-size:20px} .muted{color:inherit;opacity:.8} #trend-svg{width:100%;height:auto} @media print{body.print-id main>*:not(#record),body.print-id #record>*:not(#emergency){display:none!important} body.print-summary button,body.print-summary nav,body.print-summary form,body.print-summary #share-link,body.print-summary #qr,body.print-summary #personal{display:none!important} body{background:white;color:black} }
-</style></head>
+:root{--bg:#edf5f7;--card:#fff;--ink:#142d43;--accent:#087f83} body{background:var(--bg);color:var(--ink);font:16px system-ui;margin:0} main{max-width:1000px;margin:auto;padding:18px} .app-header{background:#142d43;color:white;padding:24px;border-radius:18px} #record>section,#record>ul,.dashboard,.panel{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;margin:12px 0} #record>ul{padding-left:36px} button,.primary-button{background:var(--accent);color:white;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:4px} input,select,textarea{font:inherit;padding:8px;max-width:100%;box-sizing:border-box} label{display:block;margin:8px 0} nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0} nav a{color:var(--ink);padding:8px;border:1px solid #789;border-radius:8px} .dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px} .stat-card{background:var(--card);color:var(--ink);padding:12px} .stat-card strong{display:block;font-size:1.6em}  .large{font-size:20px} .muted{color:inherit;opacity:.8} #trend-svg{width:100%;height:auto} @media print{body.print-id main>*:not(#record),body.print-id #record>*:not(#emergency){display:none!important} body.print-summary button,body.print-summary nav,body.print-summary form,body.print-summary #share-link,body.print-summary #qr,body.print-summary #personal{display:none!important} body{background:white;color:black} }
+</style><style>
+html{scroll-behavior:smooth} body{background:#eef5f7} main{max-width:780px} #record>section{border:1px solid #dbe6ea;box-shadow:0 2px 8px #142d4309;padding:20px;margin:16px 0;scroll-margin-top:16px} h2{font-size:1.2em;margin:0 0 12px;color:#142d43} #identity{font-size:1.05em;font-weight:600} nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px} nav a{text-align:center;background:white;border:1px solid #c8dce0;text-decoration:none;padding:14px 6px;font-weight:600} #record ul{padding-left:20px} #record li{padding:9px 0;border-bottom:1px solid #e5edf0} #med-controls>div{padding:12px 0;border-bottom:1px solid #dbe6ea} details{margin-top:12px} summary{cursor:pointer;color:#087f83;font-weight:600} #qr img,#qr canvas{max-width:100%;height:auto} #share-link{width:100%} @media print{nav,button,form{display:none!important}}
+</style><style>.collapse-toolbar{display:flex;flex-wrap:wrap;gap:8px}.collapse-toolbar button{flex:1}.record-fold{margin:0}.record-fold>summary{font-size:1.2em;color:#142d43;padding:4px 0}.record-fold[open]>summary{margin-bottom:12px}.record-fold>summary::marker{color:#087f83}@media print{.collapse-toolbar{display:none!important}}</style><style>.dose-row{background:#f0f6f8;border-radius:10px;padding:10px;margin:10px 0}.dose-row p{margin:6px 0}#med-alert:not(:empty){background:#fff3df;padding:10px;border-radius:8px}</style></head>
 <body>
   <main>
     <header class="app-header">
@@ -28,34 +30,20 @@
       </ul>
     </section>
 
-    <section id="record" hidden>
-      <h2 id="welcome">Patient</h2><p id="sync"></p><p>Educational sandbox only. Dashboard lists are limited, not complete medical records.</p><button id="dark-toggle">Dark mode</button><button id="size-toggle">Larger text</button><nav aria-label="Portal navigation"><a href="#problems">Records</a><a href="#medtrack">Medication tracker</a><a href="#trends">Trends</a><a href="#personal">My planner</a><a href="#emergency">Emergency ID</a><a href="#timeline">Timeline</a></nav>
-      <p id="identity"></p>
-<div class="dashboard">
-
-  <div class="stat-card">
-    💊
-    <strong id="med-count">—</strong>
-    Medication Records
-  </div>
-
-  <div class="stat-card">
-    📋
-    <strong id="condition-count">—</strong>
-    Health Conditions
-  </div>
-
-  <div class="stat-card alert">
-    ⚠️
-    <strong id="allergy-count">—</strong>
-    Allergy Records
-  </div>
-
-</div>
-      <p class="muted">Counts reflect retrieved records only; searches may be incomplete or unavailable.</p>
-      <h2>Health Conditions</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
+<section id="record" hidden>
+<section class="patient-card"><h2 id="welcome">Patient information</h2><p id="identity"></p><p id="sync" class="muted"></p><small>Educational sandbox • Limited record preview</small><button id="size-toggle">Adjust text size</button></section>
+<section id="appointment"><h2>Next doctor's appointment</h2><p id="next-appointment">No personal appointment entered.</p><details><summary>Add or update appointment</summary><form id="appointment-form"><label>Date <input type="date" id="appointment-date" required></label><label>Description <input id="appointment-description" required maxlength="200"></label><button>Save appointment</button></form></details><small>Personal entry, not a confirmed provider booking.</small></section>
+<nav aria-label="Quick links"><a href="#medication-section">💊 Medications</a><a href="#vital-section">♥ Vitals</a><a href="#allergy-section">⚠ Allergies</a><a href="#my-records">📋 My records</a><a href="#emergency">☎ Emergency contact</a></nav>
+<div hidden><span id="med-count"></span><span id="condition-count"></span><span id="allergy-count"></span></div>
+<section id="medtrack"><h2>Medications taken</h2><p>Set dose times according to your prescription. Reminders work only while this page is running; browser notifications require permission and device support. Entries reset when you leave. Do not rely on this prototype for medication timing.</p><div id="med-alert" role="status" aria-live="polite"></div><div id="med-controls"></div></section>
+<div class="collapse-toolbar"><button type="button" id="collapse-all">Collapse all sections</button><button type="button" id="expand-all">Expand all sections</button></div>
+<section id="medication-section"><h2>Medication list</h2><p class="muted">Up to five active or held prescriptions. Confirm your actual regimen with your care team.</p><ul id="medications"></ul></section>
+<section id="conditions"><h2>Health conditions</h2><p class="muted">Up to five documented conditions, prioritizing explicit prescription indication links. Other conditions may not relate to the displayed medications.</p><ul id="problems"></ul></section>
+<section id="vital-section"><h2>Vitals</h2><ul id="vitals"></ul><details><summary>View health trends</summary><section id="trends"><h2>Health trends</h2><label>Reading <select id="trend-select"></select></label><div id="trend-output"></div></section>
+</details></section>
+<section><h2>Labs / clinical results</h2><ul id="results"></ul></section>
+<section><h2>Immunizations</h2><p class="muted">Past three years</p><ul id="immunizations"></ul></section>
+<section id="allergy-section">      <h2>Allergies</h2>
       <ul id="allergies"></ul>
       <h3>Patient-reported allergies</h3>
       <p class="muted">Temporary entries, not clinically verified or saved to FHIR. Not included in the shared summary.</p>
@@ -65,32 +53,9 @@
         <label>Reaction <input id="allergy-reaction" maxlength="200" placeholder="e.g. Hives"></label>
         <button type="submit">+ Add Allergy</button>
       </form>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <section class="safety-card">
-
-  <h2>🛡️ Medication Safety Review</h2>
-
-  <p>
-    Review your prescribed medications and
-    discuss any differences between your
-    prescriptions and the medications you
-    actually take with your healthcare team.
-  </p>
-
-  <p class="muted">
-    Medication reconciliation status:
-    Not yet assessed.
-  </p>
-
 </section>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Vital Signs</h2>
-      <ul id="vitals"></ul>
-      <h2>Laboratory and Clinical Results</h2>
-      <ul id="results"></ul>
-
+<section id="emergency"><h2>Emergency Medical ID</h2><p>Limited sandbox summary; verify against complete records.</p><div id="emergency-content"></div><label>Emergency contact (optional) <input id="emergency-contact"></label><button id="print-id">Print / save emergency ID</button></section>
+<section id="my-records"><h2>My records</h2><button id="print-summary">Print / save dashboard as PDF</button><details><summary>Health timeline</summary><ul id="timeline-list"></ul></details><details id="personal"><summary>Personal health planner</summary><p>Temporary entries; not sent to the EHR.</p><div id="planner"></div></details></section>
       <section>
         <h2>SMART Health Link</h2>
         <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server. Use synthetic sandbox data only. Anyone with the generated link may access the shared summary.</p>
@@ -100,15 +65,7 @@
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
       </section>
 
-<section id="medtrack"><h2>Medication tracker</h2><p>Personal check-in for today; not a prescribed dosing schedule. Entries reset when you leave.</p><div id="med-controls"></div></section>
-<section id="trends"><h2>Health trends</h2><label>Reading <select id="trend-select"></select></label><div id="trend-output"></div></section>
-<section id="personal"><h2>My health planner</h2><p>Temporary personal entries, not sent to your EHR. Reminders are visible here only, not background notifications.</p><div id="planner"></div></section>
-<section id="timeline"><h2>Health timeline</h2><ul id="timeline-list"></ul></section>
-<section id="emergency"><h2>Emergency Medical ID</h2><p>Limited sandbox summary; verify against complete records.</p><div id="emergency-content"></div><label>Emergency contact (optional) <input id="emergency-contact"></label><button id="print-id">Print / save emergency ID</button></section>
-<section><h2>Health summary</h2><button id="print-summary">Print / save dashboard as PDF</button></section>
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
-
+<p><a href="./" id="sign-out">Sign out</a></p></section>
     <p id="error" class="error" hidden></p>
     <footer class="app-footer">
   <strong>MyMedBridge</strong>
@@ -211,14 +168,14 @@ document.getElementById("allergy-count").textContent = failed.has("AllergyIntole
         "DOB: " + formatDate(patient.birthDate),
         formatAge(patient.birthDate)
       ].join(" · ");
-      fillList("problems", clinicalProblems(data.problems).slice(0,4), function (item) { return codeText(item.code); });
+      fillList("problems", prioritizedProblems(data).slice(0,5), function (item) { return codeText(item.code); });
       fillList("allergies", data.allergies, function (item) {
         var reactions = (item.reaction || []).flatMap(function(r) { return (r.manifestation || []).map(codeText); }).filter(Boolean);
         return (codeText(item.code) || "Allergy") + " — " + (reactions.join(", ") || "Reaction not recorded");
       });
       fillList("medications", activeMeds(data.medications).slice(0,5), function (item) {
 
-  var name = medicationName(item);
+  var name = medicationName(item) + ' (' + (item.status || 'unknown') + ')' ;
 
   var instructions = (item.dosageInstruction || [])
     .map(function (dose) {
@@ -249,6 +206,7 @@ document.getElementById("allergy-count").textContent = failed.has("AllergyIntole
     }
 
     function clinicalProblems(rows){return rows.filter(r=>! /employment|criminal record|PRAPARE|social history|housing|food insecurity|education level/i.test(codeText(r.code)) && !/entered-in-error|refuted/i.test(codeText(r.verificationStatus)));}
+function prioritizedProblems(data){const meds=activeMeds(data.medications).slice(0,5);const refs=new Set(meds.flatMap(m=>(m.reasonReference||[]).map(r=>r.reference)));const codes=new Set(meds.flatMap(m=>(m.reasonCode||[]).flatMap(c=>(c.coding||[]).map(x=>x.system+'|'+x.code))));function linked(r){return refs.has('Condition/'+r.id)||[...refs].some(x=>x&&x.endsWith('/Condition/'+r.id))||(r.code?.coding||[]).some(x=>codes.has(x.system+'|'+x.code));}return clinicalProblems(data.problems).sort((a,b)=>Number(linked(b))-Number(linked(a)));}
 function activeMeds(rows){return rows.filter(r=>r.status === 'active' || r.status === 'on-hold');}
 function recentVaccine(r){let d=new Date();d.setFullYear(d.getFullYear()-3);return Date.parse(r.occurrenceDateTime)>=+d && Date.parse(r.occurrenceDateTime)<=Date.now();}
 function obsDate(r){return r.effectiveDateTime || (r.effectivePeriod||{}).start || r.effectiveInstant || '';}
@@ -480,17 +438,78 @@ function fillList(id, items, label) {
 
 const el=id=>document.getElementById(id);
 function node(tag,text,parent){let n=document.createElement(tag);n.textContent=text;if(parent)parent.appendChild(n);return n;}
+
+function setupDoseTracker(data){
+ const root=el('med-controls'), alertBox=el('med-alert'); root.replaceChildren();
+ const doses=[]; let day=new Date().toDateString();
+ function refresh(){
+  const now=new Date(); if(day!==now.toDateString()){day=now.toDateString();doses.forEach(d=>{d.state='';d.fired=false;});alertBox.textContent='';}
+  doses.forEach(d=>{
+   const time=d.input.value; let due=null;
+   if(time){const [h,m]=time.split(':').map(Number);due=new Date(now);due.setHours(h,m,0,0);}
+   const delta=due?now-due:0;
+   d.status.textContent=d.state || (!due?'Set due time':delta<0?'Scheduled':delta<60000?'Due now':'Overdue — check prescribed instructions');
+   if(d.enabled && due && delta>=0 && !d.fired && !d.state){
+    d.fired=true; node('p','Medication reminder: '+d.name+' — scheduled '+time+'. Check your prescription.',alertBox);
+    if(typeof Notification!=='undefined' && Notification.permission==='granted'){
+     try{new Notification('MyMedBridge medication reminder',{body:'Open MyMedBridge to review your scheduled medication.'});}catch(e){node('p','Device notification unavailable; in-app reminder shown.',alertBox);}
+    }
+   }
+  });
+ }
+ activeMeds(data.medications).slice(0,5).forEach(m=>{
+  const box=node('div','',root), name=medicationName(m);node('strong',name+' ('+m.status+')',box);
+  if(m.status!=='active'){node('p','Prescription on hold; confirm with your care team. Reminders disabled.',box);return;}
+  const instructions=(m.dosageInstruction||[]).map(x=>x.text).filter(Boolean).join('; ');if(instructions)node('p',instructions,box);
+  function addDose(){
+   const row=node('div','',box);row.className='dose-row';
+   const label=node('label','Due time ',row),input=node('input','',label);input.type='time';
+   const status=node('p','Set due time',row),d={name,input,status,state:'',enabled:false,fired:false};doses.push(d);
+   const bell=node('button','🔔 Enable alert',row);bell.type='button';bell.setAttribute('aria-pressed','false');
+   bell.onclick=async()=>{if(d.enabled){d.enabled=false;}else{if(!input.value){status.textContent='Choose a due time first';input.focus();return;}d.enabled=true;d.fired=false;if(typeof Notification!=='undefined'&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}}bell.textContent=d.enabled?'🔔 Alert on — turn off':'🔔 Enable alert';bell.setAttribute('aria-pressed',String(d.enabled));if(d.enabled)node('p',typeof Notification!=='undefined'&&Notification.permission==='granted'?'Alert enabled; device delivery depends on browser support.':'Alert enabled in this page only.',alertBox);refresh();};
+   input.onchange=()=>{d.fired=false;d.state='';refresh();};
+   ['Taken','Missed','Clear'].forEach(v=>{const b=node('button',v,row);b.type='button';b.onclick=()=>{d.state=v==='Clear'?'':v+' — self-reported '+new Date().toLocaleTimeString();refresh();};});
+   const remove=node('button','Remove dose time',row);remove.type='button';remove.onclick=()=>{doses.splice(doses.indexOf(d),1);row.remove();};
+  }
+  addDose();const add=node('button','+ Add dose time',box);add.type='button';add.onclick=addDose;
+ });
+ if(!doses.length)node('p','No active prescriptions available for tracking.',root);
+ refresh();setInterval(refresh,1000);document.addEventListener('visibilitychange',refresh);
+}
+
 function enhance(data){
+ if(!data.allergies.some(r=>/penicillin/i.test(codeText(r.code)))){let li=node('li','Penicillin — demo patient-reported allergy; reaction not specified. ',el('reported-allergies'));let b=node('button','Remove',li);b.type='button';b.onclick=()=>li.remove();}
+ el('appointment-form').onsubmit=e=>{e.preventDefault();el('next-appointment').textContent=formatDate(el('appointment-date').value)+' — '+el('appointment-description').value.trim();};
+
  el('welcome').textContent='Welcome, '+formatName(data.patient);el('sync').textContent='Records retrieved: '+new Date().toLocaleString();
- activeMeds(data.medications).slice(0,5).forEach(m=>{let box=node('div','',el('med-controls'));node('strong',medicationName(m)+' ('+m.status+')',box);let status=node('p','Not recorded today',box);['Taken','Missed','Clear'].forEach(v=>{let b=node('button',v,box);b.onclick=()=>status.textContent=v==='Clear'?'Not recorded today':v+' — self-reported '+new Date().toLocaleTimeString();});let l=node('label','Personal reminder time ',box);let t=node('input','',l);t.type='time';});
+ setupDoseTracker(data);
+
  const groups=new Map();data.results.filter(r=>['final','amended','corrected'].includes(r.status)&&r.valueQuantity&&Number.isFinite(r.valueQuantity.value)&&!r.valueQuantity.comparator&&Number.isFinite(Date.parse(obsDate(r)))).forEach(r=>{let c=(r.code?.coding||[]).find(x=>x.code&&x.system);if(!c)return;let q=r.valueQuantity;let k=c.system+'|'+c.code+'|'+(q.system||'')+'|'+(q.code||q.unit||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
  let select=el('trend-select');for(let [k,rs] of groups){if(rs.length<2)continue;let o=node('option',codeText(rs[0].code)+' ('+(rs[0].valueQuantity.unit||rs[0].valueQuantity.code||'unit unspecified')+')',select);o.value=k;}
  function draw(){let out=el('trend-output');out.replaceChildren();let rs=(groups.get(select.value)||[]).slice().sort((a,b)=>Date.parse(obsDate(a))-Date.parse(obsDate(b)));if(rs.length<2){node('p','Not enough comparable readings retrieved.',out);return;}let vs=rs.map(r=>r.valueQuantity.value),ts=rs.map(r=>Date.parse(obsDate(r))),lo=Math.min(...vs),hi=Math.max(...vs),start=ts[0],end=ts.at(-1);let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 160');svg.id='trend-svg';svg.setAttribute('role','img');svg.setAttribute('aria-label','Trend of selected readings; exact values listed below');let pts=vs.map((v,i)=>[20+280*(ts[i]-start)/(end-start||1),140-120*(v-lo)/(hi-lo||1)]);let line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',pts.map(p=>p.join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#087f83');line.setAttribute('stroke-width','3');svg.append(line);pts.forEach(p=>{let c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r','4');c.setAttribute('fill','#087f83');svg.append(c);});out.append(svg);let ul=node('ul','',out);rs.forEach(r=>node('li',formatDate(obsDate(r))+': '+valueText(r,false),ul));}select.onchange=draw;draw();
- ['Appointments','Symptom journal','Preventive care reminders','Health goals','Questions for my provider','Refill reminders'].forEach(title=>{let section=node('section','',el('planner'));node('h3',title,section);let form=node('form','',section);let label=node('label','Description ',form);let input=node('input','',label);input.required=true;input.maxLength=300;let dl=node('label','Date (optional) ',form);let date=node('input','',dl);date.type='date';let add=node('button','Add',form);add.type='submit';let list=node('ul','',section);form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;let li=node('li',input.value.trim()+(date.value?' — '+date.value:''),list);let check=node('button','Mark complete',li);check.type='button';check.onclick=()=>{let done=check.textContent==='Undo';check.textContent=done?'Mark complete':'Undo';li.style.textDecoration=done?'none':'line-through';};let remove=node('button','Remove',li);remove.type='button';remove.onclick=()=>li.remove();form.reset();};});
+ ['Symptom journal','Preventive care reminders','Health goals','Questions for my provider','Refill reminders'].forEach(title=>{let section=node('section','',el('planner'));node('h3',title,section);let form=node('form','',section);let label=node('label','Description ',form);let input=node('input','',label);input.required=true;input.maxLength=300;let dl=node('label','Date (optional) ',form);let date=node('input','',dl);date.type='date';let add=node('button','Add',form);add.type='submit';let list=node('ul','',section);form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;let li=node('li',input.value.trim()+(date.value?' — '+date.value:''),list);let check=node('button','Mark complete',li);check.type='button';check.onclick=()=>{let done=check.textContent==='Undo';check.textContent=done?'Mark complete':'Undo';li.style.textDecoration=done?'none':'line-through';};let remove=node('button','Remove',li);remove.type='button';remove.onclick=()=>li.remove();form.reset();};});
  let timeline=[...clinicalProblems(data.problems).map(r=>[r.onsetDateTime||r.recordedDate,codeText(r.code)]),...data.immunizations.filter(recentVaccine).map(r=>[r.occurrenceDateTime,codeText(r.vaccineCode)]),...data.results.filter(hasReading).filter(r=>isVital(r)||(r.category||[]).some(c=>(c.coding||[]).some(x=>x.code==='laboratory'))).map(r=>[obsDate(r),resultLine(r)])].filter(x=>Number.isFinite(Date.parse(x[0]))&&x[1]).sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).slice(0,20);timeline.forEach(x=>node('li',formatDate(x[0])+' — '+x[1],el('timeline-list')));if(!timeline.length)node('li','No dated records retrieved.',el('timeline-list'));
  let em=el('emergency-content');node('p',formatName(data.patient)+' | DOB: '+formatDate(data.patient.birthDate),em);[['Allergies',data.allergies.map(r=>codeText(r.code))],['Conditions',clinicalProblems(data.problems).map(r=>codeText(r.code))],['Active or held prescriptions',activeMeds(data.medications).map(r=>medicationName(r)+' ('+r.status+')')]].forEach(([label,rows])=>{node('h3',label,em);node('p',rows.filter(Boolean).join('; ')||'No records retrieved; not confirmation of absence.',em);});node('p','Patient-reported allergies are listed separately in the portal. Retrieval may be incomplete.',em);
 }
-el('dark-toggle').onclick=()=>document.body.classList.toggle('dark');el('size-toggle').onclick=()=>document.body.classList.toggle('large');function printMode(mode){document.body.classList.add(mode);window.print();document.body.classList.remove(mode);}el('print-id').onclick=()=>printMode('print-id');el('print-summary').onclick=()=>printMode('print-summary');
+el('size-toggle').onclick=()=>document.body.classList.toggle('large');function printMode(mode){document.body.classList.add(mode);window.print();document.body.classList.remove(mode);}el('print-id').onclick=()=>printMode('print-id');el('print-summary').onclick=()=>printMode('print-summary');
+
+const folds=[];
+let afterTracker=false;
+for(const section of document.querySelectorAll('#record > section')){
+ if(section.id==='medtrack'){afterTracker=true;continue;}
+ if(!afterTracker)continue;
+ const heading=section.querySelector(':scope > h2');if(!heading)continue;
+ const fold=document.createElement('details');fold.className='record-fold';fold.open=true;
+ const title=document.createElement('summary');title.textContent=heading.textContent;heading.remove();fold.append(title);
+ while(section.firstChild)fold.append(section.firstChild);
+ section.append(fold);folds.push(fold);
+}
+el('collapse-all').onclick=()=>folds.forEach(f=>f.open=false);
+el('expand-all').onclick=()=>folds.forEach(f=>f.open=true);
+document.querySelectorAll('#record nav a').forEach(a=>a.addEventListener('click',()=>{const target=document.getElementById(a.hash.slice(1));const fold=target?.querySelector(':scope > .record-fold');if(fold)fold.open=true;}));
+let printStates=null;
+window.addEventListener('beforeprint',()=>{if(printStates===null)printStates=folds.map(f=>f.open);folds.forEach(f=>f.open=true);});
+window.addEventListener('afterprint',()=>{if(printStates!==null){folds.forEach((f,i)=>f.open=printStates[i]);printStates=null;}});
   </script>
 </body>
 </html>
