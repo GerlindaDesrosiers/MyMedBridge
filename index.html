@@ -1,35 +1,57 @@
 
 <!doctype html>
 <html lang="en">
+
 <head>
+
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
 
   <title>MyMedBridge | Medication Safety</title>
 
-  <link rel="stylesheet" href="./style.css">
-
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
+  <link rel="stylesheet" href="./style.css">
+
   <style>
+
     [hidden] {
       display: none !important;
     }
+
+    #allergy-form label {
+      display: block;
+      margin: 8px 0;
+    }
+
+    #allergy-form input {
+      font: inherit;
+      max-width: 100%;
+    }
+
   </style>
+
 </head>
 
 <body>
+
   <main>
 
-    <!-- MyMedBridge Header -->
+    <!-- Application Header -->
 
     <header class="app-header">
+
       <h1>💊 MyMedBridge</h1>
+
       <p>
         Bridging the gap between patients,
         medications, and safer care.
       </p>
+
     </header>
 
     <!-- Patient Sign In -->
@@ -39,32 +61,26 @@
       <h2>Welcome to MyMedBridge</h2>
 
       <p>
-        Your personal bridge to medication safety
-        and better healthcare.
+        Sign in as the patient to access your
+        medications, allergies, immunizations,
+        vital signs, and laboratory results.
       </p>
 
-      <p>
-        Sign in to access your medication records,
-        allergies, health conditions, immunizations,
-        and laboratory results.
-      </p>
+      <ul>
 
-      <p>
-        <a href="./launch.html" class="primary-button">
-          Sign in as a patient
-        </a>
-      </p>
+        <li>
+          <a class="primary-button" href="./launch.html">
+            Sign in
+          </a>
+        </li>
 
-      <p>
-        <a href="./health.html">
-          Application health check
-        </a>
-      </p>
+        <li>
+          <a href="./health.html">
+            Health check
+          </a>
+        </li>
 
-      <p class="muted">
-        Educational prototype. Use synthetic
-        sandbox patient data only.
-      </p>
+      </ul>
 
     </section>
 
@@ -72,62 +88,115 @@
 
     <section id="record" hidden>
 
-      <h2 id="welcome">Welcome</h2>
+      <h2>Patient Information</h2>
 
       <p id="identity"></p>
+
+      <!-- Dashboard Summary Cards -->
 
       <div class="dashboard">
 
         <div class="stat-card">
+
           💊
+
           <strong id="med-count">—</strong>
+
           Medication Records
+
         </div>
 
         <div class="stat-card">
+
           📋
+
           <strong id="condition-count">—</strong>
+
           Health Conditions
+
         </div>
 
         <div class="stat-card alert">
+
           ⚠️
+
           <strong id="allergy-count">—</strong>
+
           Allergy Records
+
         </div>
 
       </div>
 
       <p class="muted">
-        Counts reflect retrieved sandbox records
-        and may not represent the complete
-        patient record.
+        Counts reflect retrieved records only.
+        Searches may be incomplete or unavailable.
       </p>
+
+      <!-- Health Conditions -->
+
+      <h2>📋 Health Conditions</h2>
+
+      <ul id="problems"></ul>
+
+      <!-- Documented Allergies -->
+
+      <h2>⚠️ Allergies and Intolerances</h2>
+
+      <ul id="allergies"></ul>
+
+      <!-- Patient-Reported Allergies -->
+
+      <h3>Patient-Reported Allergies</h3>
+
+      <p class="muted">
+        Temporary entries are not clinically
+        verified or saved to FHIR.
+        They are not included in the shared summary.
+      </p>
+
+      <ul id="reported-allergies"></ul>
+
+      <!-- Add Allergy Form -->
+
+      <form id="allergy-form">
+
+        <label>
+
+          Allergy Name
+
+          <input
+            id="allergy-name"
+            required
+            maxlength="120"
+            placeholder="Example: Penicillin">
+
+        </label>
+
+        <label>
+
+          Reaction
+
+          <input
+            id="allergy-reaction"
+            maxlength="200"
+            placeholder="Example: Hives">
+
+        </label>
+
+        <button type="submit">
+
+          + Add Allergy
+
+        </button>
+
+      </form>
 
       <!-- Medication Records -->
 
-      <section id="medication-section">
+      <h2>💊 My Medications</h2>
 
-        <h2>💊 My Medications</h2>
-
-        <p class="muted">
-          Review your prescribed medications
-          and available dosage instructions.
-        </p>
-
-        <ul id="medications"></ul>
-
-      </section>
-
-      <!-- Allergy Alerts -->
-
-      <section id="allergy-section">
-
-        <h2>⚠️ Allergies and Intolerances</h2>
-
-        <ul id="allergies"></ul>
-
-      </section>
+      <ul id="medications"></ul>
 
       <!-- Medication Safety Review -->
 
@@ -136,10 +205,10 @@
         <h2>🛡️ Medication Safety Review</h2>
 
         <p>
-          Review your prescribed medications
-          and discuss any differences between
-          your prescriptions and the medications
-          you actually take with your healthcare team.
+          Review your prescribed medications and
+          discuss any differences between your
+          prescriptions and the medications you
+          actually take with your healthcare team.
         </p>
 
         <p class="muted">
@@ -154,35 +223,34 @@
 
       </section>
 
-      <!-- Health Conditions -->
+      <!-- Immunization History -->
 
-      <section>
+      <h2>💉 Immunization History</h2>
 
-        <h2>📋 Health Conditions</h2>
+      <p class="muted">
+        Vaccination records are displayed with
+        their administration dates when available.
+      </p>
 
-        <ul id="problems"></ul>
+      <ul id="immunizations"></ul>
 
-      </section>
+      <!-- Vital Signs -->
 
-      <!-- Immunizations -->
+      <h2>❤️ Vital Signs</h2>
 
-      <section>
-
-        <h2>💉 Immunizations</h2>
-
-        <ul id="immunizations"></ul>
-
-      </section>
+      <ul id="vitals"></ul>
 
       <!-- Laboratory Results -->
 
-      <section>
+      <h2>🔬 Laboratory and Clinical Results</h2>
 
-        <h2>🔬 Laboratory and Clinical Results</h2>
+      <p class="muted">
+        Numeric results are displayed to one
+        decimal place. Original clinical values
+        remain unchanged.
+      </p>
 
-        <ul id="results"></ul>
-
-      </section>
+      <ul id="results"></ul>
 
       <!-- SMART Health Link -->
 
@@ -191,20 +259,25 @@
         <h2>🔗 SMART Health Link</h2>
 
         <p class="muted">
-          Create a shareable International Patient
-          Summary using SMART Health Link technology.
+          Creates a SMART Health Link and hosts
+          the encrypted summary on the public
+          SHL demonstration server.
         </p>
 
         <p class="muted">
-          The encrypted summary is hosted on a
-          public demonstration server.
           Use synthetic sandbox data only.
+          Anyone with the generated link may
+          access the shared summary.
         </p>
 
         <p>
+
           <button id="share" type="button">
+
             Create Health Link
+
           </button>
+
         </p>
 
         <p id="share-status"
@@ -227,9 +300,13 @@
       <!-- Sign Out -->
 
       <p>
+
         <a href="./" id="sign-out">
+
           Sign out
+
         </a>
+
       </p>
 
     </section>
@@ -248,17 +325,11 @@
 
       <strong>MyMedBridge</strong>
 
-      <p>
-        Developed by Gerlinda Desrosiers
-      </p>
+      <p>Developed by Gerlinda Desrosiers</p>
 
-      <p>
-        SMART on FHIR | HL7 Break the Code
-      </p>
+      <p>SMART on FHIR | HL7 Break the Code</p>
 
-      <p>
-        Educational Prototype
-      </p>
+      <p>Educational Prototype</p>
 
     </footer>
 
@@ -266,7 +337,7 @@
 
   <script>
 
-    // SMART on FHIR Authentication
+    // Application Variables
 
     var params = new URLSearchParams(location.search);
 
@@ -277,21 +348,79 @@
 
     var summary = null;
 
-    var failedResources = new Set();
+    var failed = new Set();
+
+    var incomplete = new Set();
+
+    // Add Patient-Reported Allergy
+
+    document.getElementById("allergy-form")
+      .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        if (!summary) return;
+
+        var name = document
+          .getElementById("allergy-name")
+          .value.trim();
+
+        var reaction = document
+          .getElementById("allergy-reaction")
+          .value.trim();
+
+        if (!name) return;
+
+        var li = document.createElement("li");
+
+        li.textContent =
+          name + " — " +
+          (reaction || "Reaction not reported") +
+          " (patient-reported) ";
+
+        var remove = document.createElement("button");
+
+        remove.type = "button";
+
+        remove.textContent = "Remove";
+
+        remove.onclick = function() {
+
+          li.remove();
+
+        };
+
+        li.appendChild(remove);
+
+        document.getElementById("reported-allergies")
+          .appendChild(li);
+
+        this.reset();
+
+      });
+
+    // SMART on FHIR Authentication
 
     FHIR.oauth2.ready()
+
       .then(loadSummary)
+
       .then(showSummary)
-      .catch(function (error) {
+
+      .catch(function(error) {
+
         if (cameBackFromAuth || summary) {
+
           showError(error);
+
         }
+
       });
 
     // Sign Out
 
     document.getElementById("sign-out")
-      .addEventListener("click", function (event) {
+      .addEventListener("click", function(event) {
 
         event.preventDefault();
 
@@ -304,50 +433,25 @@
     // Create SMART Health Link
 
     document.getElementById("share")
-      .addEventListener("click", async function () {
+      .addEventListener("click", function() {
 
-        var button = document.getElementById("share");
+        createHealthLink(summary)
 
-        button.disabled = true;
+          .catch(function(error) {
 
-        try {
+            document.getElementById("share-status")
+              .textContent =
+                error.message || String(error);
 
-          if (!summary) {
-            throw new Error(
-              "Patient summary is not available."
-            );
-          }
-
-          if (failedResources.size > 0) {
-            throw new Error(
-              "Some patient records could not be retrieved. " +
-              "The health link cannot be created."
-            );
-          }
-
-          await createHealthLink(summary);
-
-        } catch (error) {
-
-          document.getElementById("share-status")
-            .textContent =
-              error.message || String(error);
-
-        } finally {
-
-          button.disabled = false;
-
-        }
+          });
 
       });
 
-    // Retrieve Patient Summary from FHIR
+    // Retrieve FHIR Patient Summary
 
     function loadSummary(client) {
 
       var id = client.patient.id;
-
-      failedResources.clear();
 
       return Promise.all([
 
@@ -363,7 +467,7 @@
 
         search(client, "Observation", id)
 
-      ]).then(function (rows) {
+      ]).then(function(rows) {
 
         summary = {
 
@@ -394,25 +498,45 @@
       return client.request(
 
         type +
+
         "?patient=" +
+
         encodeURIComponent(patientId) +
+
         "&_count=20"
 
-      ).then(function (bundle) {
+      ).then(function(bundle) {
 
-        if (!bundle || bundle.resourceType !== "Bundle") {
-          throw new Error("Invalid FHIR search response.");
+        if (!bundle ||
+            bundle.resourceType !== "Bundle") {
+
+          throw new Error("Invalid search response");
+
         }
 
-        return (bundle.entry || [])
-          .map(function (entry) {
+        if ((bundle.link || []).some(function(link) {
+
+          return link.relation === "next";
+
+        })) {
+
+          incomplete.add(type);
+
+        }
+
+        return ((bundle && bundle.entry) || [])
+
+          .map(function(entry) {
+
             return entry.resource;
+
           })
+
           .filter(Boolean);
 
-      }).catch(function () {
+      }).catch(function() {
 
-        failedResources.add(type);
+        failed.add(type);
 
         return [];
 
@@ -424,6 +548,51 @@
 
     function showSummary(data) {
 
+      // Medication Count
+
+      document.getElementById("med-count")
+        .textContent =
+
+          failed.has("MedicationRequest")
+
+            ? "—"
+
+            : data.medications.length +
+
+              (incomplete.has("MedicationRequest")
+                ? "+"
+                : "");
+
+      // Health Condition Count
+
+      document.getElementById("condition-count")
+        .textContent =
+
+          failed.has("Condition")
+
+            ? "—"
+
+            : data.problems.length +
+
+              (incomplete.has("Condition")
+                ? "+"
+                : "");
+
+      // Allergy Count
+
+      document.getElementById("allergy-count")
+        .textContent =
+
+          failed.has("AllergyIntolerance")
+
+            ? "—"
+
+            : data.allergies.length +
+
+              (incomplete.has("AllergyIntolerance")
+                ? "+"
+                : "");
+
       document.getElementById("signed-out")
         .hidden = true;
 
@@ -432,171 +601,255 @@
 
       var patient = data.patient;
 
-      // Personalized Welcome Message
-
-      document.getElementById("welcome")
-        .textContent =
-          "Hello, " + formatName(patient);
-
       // Patient Information
 
       document.getElementById("identity")
         .textContent = [
 
+          formatName(patient),
+
           patient.gender || "Gender not recorded",
 
-          patient.birthDate || "Birth date not recorded",
+          "DOB: " + formatDate(patient.birthDate),
 
           formatAge(patient.birthDate)
 
         ].join(" · ");
 
-      // Dashboard Counts
-
-      document.getElementById("med-count")
-        .textContent =
-          failedResources.has("MedicationRequest")
-            ? "—"
-            : data.medications.length;
-
-      document.getElementById("condition-count")
-        .textContent =
-          failedResources.has("Condition")
-            ? "—"
-            : data.problems.length;
-
-      document.getElementById("allergy-count")
-        .textContent =
-          failedResources.has("AllergyIntolerance")
-            ? "—"
-            : data.allergies.length;
-
       // Health Conditions
 
       fillList(
+
         "problems",
+
         data.problems,
-        function (item) {
+
+        function(item) {
+
           return codeText(item.code);
-        },
-        "Condition"
+
+        }
+
       );
 
-      // Allergies and Reactions
+      // Documented Allergies
 
       fillList(
+
         "allergies",
+
         data.allergies,
-        function (item) {
 
-          var allergy =
-            codeText(item.code) || "Allergy";
+        function(item) {
 
-          var reactions = [];
+          var reactions = (item.reaction || [])
 
-          (item.reaction || [])
-            .forEach(function (reaction) {
+            .flatMap(function(reaction) {
 
-              (reaction.manifestation || [])
-                .forEach(function (manifestation) {
+              return (reaction.manifestation || [])
 
-                  var text = codeText(manifestation);
+                .map(codeText);
 
-                  if (text) {
-                    reactions.push(text);
-                  }
+            })
 
-                });
+            .filter(Boolean);
 
-            });
+          return (codeText(item.code) || "Allergy") +
 
-          return allergy +
-            (reactions.length
-              ? " — " + reactions.join(", ")
-              : " — Reaction not recorded");
+            " — " +
 
-        },
-        "AllergyIntolerance"
+            (reactions.join(", ") ||
+              "Reaction not recorded");
+
+        }
+
       );
 
-      // Medications and Dosage Instructions
+      // Medication Records
 
       fillList(
+
         "medications",
+
         data.medications,
-        function (item) {
+
+        function(item) {
 
           var name = medicationName(item);
 
           var instructions =
+
             (item.dosageInstruction || [])
-              .map(function (dose) {
+
+              .map(function(dose) {
+
                 return dose.text;
+
               })
+
               .filter(Boolean)
+
               .join("; ");
 
-          var status =
-            item.status || "Status not recorded";
+          return name +
 
-          return name + " — " +
+            " — " +
+
             (instructions ||
-              "Dosage instructions not available") +
-            " | Status: " + status;
+              "Dosage instructions not available");
 
-        },
-        "MedicationRequest"
+        }
+
       );
 
-      // Immunizations
+      // Immunization History
 
       fillList(
+
         "immunizations",
-        data.immunizations,
-        function (item) {
-          return codeText(item.vaccineCode);
-        },
-        "Immunization"
+
+        data.immunizations.slice()
+
+          .sort(function(a, b) {
+
+            return (b.occurrenceDateTime || "")
+
+              .localeCompare(
+                a.occurrenceDateTime || ""
+              );
+
+          }),
+
+        function(item) {
+
+          var vaccine =
+
+            codeText(item.vaccineCode) || "Vaccine";
+
+          var date = item.occurrenceDateTime
+
+            ? formatDate(item.occurrenceDateTime)
+
+            : item.occurrenceString ||
+              "Date not recorded";
+
+          return vaccine +
+
+            " — " + date +
+
+            " | Status: " +
+
+            (item.status || "Unknown");
+
+        }
+
       );
 
-      // Clinical Results
+      // Remove Invalid Observation Records
+
+      var observations = data.results
+
+        .filter(function(resource) {
+
+          return ![
+
+            "entered-in-error",
+
+            "cancelled"
+
+          ].includes(resource.status);
+
+        });
+
+      // Display Vital Signs
 
       fillList(
-        "results",
-        data.results,
-        resultLine,
-        "Observation"
+
+        "vitals",
+
+        observations.filter(isVital),
+
+        resultLine
+
       );
+
+      // Display Laboratory Results
+
+      fillList(
+
+        "results",
+
+        observations.filter(function(resource) {
+
+          return !isVital(resource);
+
+        }),
+
+        resultLine
+
+      );
+
+      // Display Resource Retrieval Warnings
+
+      var types = {
+
+        problems: "Condition",
+
+        allergies: "AllergyIntolerance",
+
+        medications: "MedicationRequest",
+
+        immunizations: "Immunization",
+
+        vitals: "Observation",
+
+        results: "Observation"
+
+      };
+
+      Object.keys(types).forEach(function(id) {
+
+        if (
+
+          !failed.has(types[id]) &&
+
+          !incomplete.has(types[id])
+
+        ) return;
+
+        var li = document.createElement("li");
+
+        li.textContent = failed.has(types[id])
+
+          ? "Retrieval failed; records unavailable."
+
+          : "Additional records may exist.";
+
+        document.getElementById(id).prepend(li);
+
+      });
 
     }
 
     // Populate Resource Lists
 
-    function fillList(id, items, label, resourceType) {
+    function fillList(id, items, label) {
 
       var list = document.getElementById(id);
 
       list.textContent = "";
 
-      if (failedResources.has(resourceType)) {
+      items = items.filter(function(item) {
 
-        var unavailable = document.createElement("li");
+        return label(item) !== null;
 
-        unavailable.textContent =
-          "Records unavailable. Retrieval failed.";
-
-        list.appendChild(unavailable);
-
-        return;
-
-      }
+      });
 
       if (!items.length) {
 
         var empty = document.createElement("li");
 
-        empty.textContent =
-          "No records returned";
+        empty.textContent = "No records retrieved";
 
         list.appendChild(empty);
 
@@ -604,7 +857,7 @@
 
       }
 
-      items.forEach(function (item) {
+      items.forEach(function(item) {
 
         var li = document.createElement("li");
 
@@ -621,22 +874,31 @@
     async function createHealthLink(data) {
 
       var status =
+
         document.getElementById("share-status");
 
-      document.getElementById("share-link").hidden = true;
+      if (!data || failed.size || incomplete.size) {
 
-      document.getElementById("qr").style.display = "none";
+        throw new Error(
 
-      status.textContent =
-        "Encrypting the patient summary…";
+          "Cannot share an incomplete patient summary."
+
+        );
+
+      }
+
+      status.textContent = "Encrypting the summary…";
 
       var jose = await import(
+
         "https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm"
+
       );
 
       var bundle = ipsBundle(data);
 
       var keyBytes =
+
         crypto.getRandomValues(new Uint8Array(32));
 
       var key = base64url(keyBytes);
@@ -644,7 +906,9 @@
       var token = await new jose.CompactEncrypt(
 
         new TextEncoder().encode(
+
           JSON.stringify(bundle)
+
         )
 
       ).setProtectedHeader({
@@ -658,7 +922,8 @@
       }).encrypt(keyBytes);
 
       status.textContent =
-        "Hosting the encrypted summary…";
+
+        "Hosting the encrypted file…";
 
       var created = await fetch(
 
@@ -669,7 +934,9 @@
           method: "POST",
 
           headers: {
+
             "content-type": "application/json"
+
           },
 
           body: "{}"
@@ -681,8 +948,11 @@
       if (!created.ok) {
 
         throw new Error(
+
           "Could not create a health link (" +
+
           created.status + ")."
+
         );
 
       }
@@ -692,7 +962,9 @@
       var uploaded = await fetch(
 
         "https://api.vaxx.link/api/shl/" +
+
         encodeURIComponent(shl.id) +
+
         "/file",
 
         {
@@ -704,6 +976,7 @@
             "content-type": "application/fhir+json",
 
             authorization:
+
               "Bearer " + shl.managementToken
 
           },
@@ -717,8 +990,11 @@
       if (!uploaded.ok) {
 
         throw new Error(
+
           "Could not host the encrypted summary (" +
+
           uploaded.status + ")."
+
         );
 
       }
@@ -726,7 +1002,9 @@
       var payload = {
 
         url:
+
           "https://api.vaxx.link/api/shl/" +
+
           shl.id,
 
         key: key,
@@ -736,14 +1014,19 @@
       };
 
       var shlink =
+
         "shlink:/" +
+
         base64url(JSON.stringify(payload));
 
       var viewer =
+
         "https://viewer.tcpdev.org/shlink.html#" +
+
         shlink;
 
       var box =
+
         document.getElementById("share-link");
 
       box.hidden = false;
@@ -753,9 +1036,8 @@
       await drawQr(viewer);
 
       status.textContent =
-        "Scan this QR code or copy the link. " +
-        "Anyone with the complete link may access " +
-        "the shared summary.";
+
+        "Scan this code, or copy the link.";
 
     }
 
@@ -789,9 +1071,7 @@
 
       var patient = data.patient;
 
-      var patientEntry = entry(patient);
-
-      var entries = [patientEntry];
+      var entries = [entry(patient)];
 
       var problems = data.problems.map(entry);
 
@@ -824,12 +1104,17 @@
         status: "final",
 
         type: loinc(
+
           "60591-5",
+
           "Patient summary Document"
+
         ),
 
         subject: {
-          reference: patientEntry.fullUrl
+
+          reference: "urn:uuid:" + patient.id
+
         },
 
         date: new Date().toISOString(),
@@ -837,39 +1122,61 @@
         title: "International Patient Summary",
 
         author: [
+
           { display: "MyMedBridge" }
+
         ],
 
         section: [
 
           section(
+
             "Problems",
+
             "11450-4",
+
             problems
+
           ),
 
           section(
+
             "Allergies and intolerances",
+
             "48765-2",
+
             allergies
+
           ),
 
           section(
+
             "Medications",
+
             "10160-0",
+
             medications
+
           ),
 
           section(
+
             "Immunizations",
+
             "11369-6",
+
             immunizations
+
           ),
 
           section(
+
             "Results",
+
             "30954-2",
+
             results
+
           )
 
         ]
@@ -896,19 +1203,17 @@
 
     function entry(resource) {
 
-      var copy = JSON.parse(JSON.stringify(resource));
+      if (!resource.id) {
 
-      if (!copy.id) {
-
-        copy.id = crypto.randomUUID();
+        resource.id = crypto.randomUUID();
 
       }
 
       return {
 
-        fullUrl: "urn:uuid:" + crypto.randomUUID(),
+        fullUrl: "urn:uuid:" + resource.id,
 
-        resource: copy
+        resource: resource
 
       };
 
@@ -928,10 +1233,12 @@
 
       if (entries.length) {
 
-        section.entry = entries.map(function (item) {
+        section.entry = entries.map(function(item) {
 
           return {
+
             reference: item.fullUrl
+
           };
 
         });
@@ -987,6 +1294,7 @@
       return (
 
         coding &&
+
         (coding.display || coding.code)
 
       ) || "";
@@ -998,56 +1306,408 @@
     function medicationName(resource) {
 
       return codeText(
-        resource.medicationCodeableConcept
-      )
 
-      || (
+        resource.medicationCodeableConcept
+
+      ) ||
+
+      (
 
         resource.medicationReference &&
+
         resource.medicationReference.display
 
-      )
+      ) ||
 
-      || "Medication name not available";
+      "Medication";
 
     }
 
-    // Format Clinical Results
+    // Format Date as MM/DD/YYYY
 
-    function resultLine(resource) {
+    function formatDate(value) {
 
-      var name =
-        codeText(resource.code) || "Result";
+      if (!value) {
+
+        return "Date not recorded";
+
+      }
+
+      var match = String(value).match(
+
+        /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/
+
+      );
+
+      return match
+
+        ? match[2] + "/" +
+
+          match[3] + "/" +
+
+          match[1]
+
+        : value + " (partial or unformatted date)";
+
+    }
+
+    // Identify LOINC Codes
+
+    function hasCode(code, values) {
+
+      return ((code && code.coding) || [])
+
+        .some(function(coding) {
+
+          return coding.system === "http://loinc.org" &&
+
+            values.includes(coding.code);
+
+        });
+
+    }
+
+    // Identify Blood Pressure Panels
+
+    function isBP(resource) {
+
+      return hasCode(
+
+        resource.code,
+
+        ["85354-9", "55284-4"]
+
+      ) ||
+
+      /blood pressure panel/i.test(
+
+        codeText(resource.code)
+
+      );
+
+    }
+
+    // Identify Vital Signs
+
+    function isVital(resource) {
+
+      return isBP(resource) ||
+
+        hasCode(resource.code, [
+
+          "8480-6",
+
+          "8462-4",
+
+          "8867-4",
+
+          "9279-1",
+
+          "8310-5",
+
+          "8302-2",
+
+          "29463-7",
+
+          "39156-5",
+
+          "2708-6",
+
+          "59408-5"
+
+        ]) ||
+
+        (resource.category || [])
+
+          .some(function(category) {
+
+            return (category.coding || [])
+
+              .some(function(coding) {
+
+                return coding.code === "vital-signs";
+
+              });
+
+          });
+
+    }
+
+    // Format Numeric and Text Results
+
+    function valueText(resource, round) {
 
       var quantity = resource.valueQuantity;
 
-      if (quantity && quantity.value != null) {
+      if (
 
-        return name + ": " +
+        quantity &&
 
-          quantity.value +
+        Number.isFinite(quantity.value)
 
-          (quantity.unit
-            ? " " + quantity.unit
-            : "");
+      ) {
+
+        return (quantity.comparator || "") +
+
+          (
+
+            round
+
+              ? quantity.value.toFixed(1)
+
+              : quantity.value
+
+          ) +
+
+          (
+
+            quantity.unit || quantity.code
+
+              ? " " + (quantity.unit || quantity.code)
+
+              : ""
+
+          );
 
       }
 
       if (resource.valueString) {
 
-        return name + ": " +
-          resource.valueString;
+        return resource.valueString;
 
       }
 
       if (resource.valueCodeableConcept) {
 
-        return name + ": " +
-          codeText(resource.valueCodeableConcept);
+        return codeText(
+
+          resource.valueCodeableConcept
+
+        );
 
       }
 
-      return name;
+      if (typeof resource.valueBoolean === "boolean") {
+
+        return String(resource.valueBoolean);
+
+      }
+
+      if (Number.isFinite(resource.valueInteger)) {
+
+        return round
+
+          ? resource.valueInteger.toFixed(1)
+
+          : String(resource.valueInteger);
+
+      }
+
+      return "";
+
+    }
+
+    // Format Laboratory Results and Vital Signs
+
+    function resultLine(resource) {
+
+      var name =
+
+        codeText(resource.code) || "Result";
+
+      var date =
+
+        resource.effectiveDateTime ||
+
+        (resource.effectivePeriod || {}).start ||
+
+        resource.effectiveInstant;
+
+      var suffix =
+
+        " | " + formatDate(date) +
+
+        (resource.status
+
+          ? " | " + resource.status
+
+          : "");
+
+      var parts = resource.component || [];
+
+      // Blood Pressure Readings
+
+      if (isBP(resource)) {
+
+        var systolic = parts.find(function(component) {
+
+          return hasCode(
+
+            component.code,
+
+            ["8480-6"]
+
+          ) && valueText(component, false);
+
+        });
+
+        var diastolic = parts.find(function(component) {
+
+          return hasCode(
+
+            component.code,
+
+            ["8462-4"]
+
+          ) && valueText(component, false);
+
+        });
+
+        // Hide Blood Pressure Panels Without Readings
+
+        if (!systolic && !diastolic) {
+
+          return null;
+
+        }
+
+        var a = systolic && systolic.valueQuantity;
+
+        var b = diastolic && diastolic.valueQuantity;
+
+        // Combine Systolic and Diastolic Readings
+
+        if (
+
+          a && b &&
+
+          a.code === "mm[Hg]" &&
+
+          b.code === "mm[Hg]" &&
+
+          !a.comparator &&
+
+          !b.comparator
+
+        ) {
+
+          return "Blood Pressure: " +
+
+            a.value + "/" +
+
+            b.value + " mmHg" +
+
+            suffix;
+
+        }
+
+        // Display Partial Blood Pressure Readings
+
+        return "Blood Pressure: Systolic " +
+
+          (
+
+            systolic
+
+              ? valueText(systolic, false)
+
+              : "Not recorded"
+
+          ) +
+
+          "; Diastolic " +
+
+          (
+
+            diastolic
+
+              ? valueText(diastolic, false)
+
+              : "Not recorded"
+
+          ) +
+
+          suffix;
+
+      }
+
+      // Round Laboratory Results to Nearest Tenth
+
+      var round = !isVital(resource);
+
+      var value = valueText(resource, round);
+
+      if (value) {
+
+        return name +
+
+          ": " +
+
+          value +
+
+          suffix;
+
+      }
+
+      // Extract Values From Laboratory Panels
+
+      var readings = parts.map(function(component) {
+
+        var componentValue =
+
+          valueText(component, round);
+
+        return componentValue
+
+          ? (codeText(component.code) || "Component") +
+
+            ": " +
+
+            componentValue
+
+          : "";
+
+      }).filter(Boolean);
+
+      if (readings.length) {
+
+        return name +
+
+          " — " +
+
+          readings.join("; ") +
+
+          suffix;
+
+      }
+
+      // Hide Empty Standalone Blood Pressure Readings
+
+      if (hasCode(resource.code, [
+
+        "8480-6",
+
+        "8462-4"
+
+      ])) {
+
+        return null;
+
+      }
+
+      return name +
+
+        " — " +
+
+        (
+
+          codeText(resource.dataAbsentReason) ||
+
+          "No supported reading available"
+
+        ) +
+
+        suffix;
 
     }
 
@@ -1056,28 +1716,40 @@
     function formatName(patient) {
 
       var names = Array.isArray(patient.name)
+
         ? patient.name
+
         : [];
 
-      var name = names.filter(function (item) {
+      var name = names.filter(function(item) {
 
         return item.use === "official";
 
       })[0] || names[0];
 
-      if (!name) return "Patient";
+      if (!name) {
 
-      if (name.text) return name.text;
+        return "Name not recorded";
+
+      }
+
+      if (name.text) {
+
+        return name.text;
+
+      }
 
       var given = Array.isArray(name.given)
+
         ? name.given.join(" ")
+
         : "";
 
       return (
 
         given + " " + (name.family || "")
 
-      ).trim() || "Patient";
+      ).trim() || "Name not recorded";
 
     }
 
@@ -1085,13 +1757,13 @@
 
     function formatAge(birthDate) {
 
-      if (!birthDate) {
+      if (
 
-        return "Age not recorded";
+        !birthDate ||
 
-      }
+        !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)
 
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+      ) {
 
         return "Exact age unavailable";
 
@@ -1101,9 +1773,9 @@
 
       var year = Number(parts[0]);
 
-      var month = Number(parts[1]) - 1;
+      var month = Number(parts[1] || 1) - 1;
 
-      var day = Number(parts[2]);
+      var day = Number(parts[2] || 1);
 
       var today = new Date();
 
@@ -1143,7 +1815,7 @@
 
       var binary = "";
 
-      bytes.forEach(function (byte) {
+      bytes.forEach(function(byte) {
 
         binary += String.fromCharCode(byte);
 
@@ -1178,4 +1850,5 @@
   </script>
 
 </body>
+
 </html>
