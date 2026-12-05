@@ -5,28 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MyMedBridge | SMART Sign In</title>
 <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f8fa;color:#142d43;padding:24px}
+.container{max-width:450px;margin:60px auto;background:white;padding:30px;border-radius:16px;box-shadow:0 4px 20px #00000012}
+button,select{width:100%;padding:14px;margin:12px 0;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{background:#087f83;color:white;border:0;cursor:pointer}select{border:1px solid #ccc;background:white}a{color:#087f83}
+</style>
 </head>
 <body>
+<div class="container">
 <h1>MyMedBridge</h1>
-<p id="status" role="status">Connecting to SMART on FHIR sandbox…</p>
+<p>Connecting you to your health.</p>
+<label for="patient">Select patient group</label>
+<select id="patient"><option value="">General sandbox patients</option><option value="5052623">Daisy Baker</option></select>
+<button id="signin">Continue to SMART Sign In</button>
+<p id="status" role="status"></p>
 <p><a href="./index.html">Return to homepage</a></p>
+<small>Educational prototype — synthetic patient data only.</small>
+</div>
 <script>
-(async function () {
+document.getElementById("signin").onclick = async function () {
+  const status = document.getElementById("status");
+  const button = document.getElementById("signin");
   try {
-    const launchOptions = [3,"","","AUTO",0,0,0,"","","","","","","",0,1,""];
+    button.disabled = true;
+    status.textContent = "Connecting to SMART on FHIR sandbox...";
+    const patientId = document.getElementById("patient").value;
+    const launchOptions = [3,patientId,"","AUTO",0,0,0,"","","","","","","",0,1,""];
     const encoded = btoa(JSON.stringify(launchOptions)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
     const sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/" + encoded + "/fhir";
     if (!window.FHIR) throw new Error("FHIR library failed to load.");
     await FHIR.oauth2.authorize({
-      clientId: "my_web_app",
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-      redirectUri: "index.html",
-      iss: sandboxIss
+      clientId:"my_web_app",
+      scope:["launch/patient","openid","fhirUser","patient/Patient.read","patient/AllergyIntolerance.read","patient/Condition.read","patient/MedicationRequest.read","patient/Immunization.read","patient/Observation.read","patient/Appointment.read","patient/NutritionOrder.read"].join(" "),
+      redirectUri:"index.html",
+      iss:sandboxIss
     });
-  } catch (error) {
-    document.getElementById("status").textContent = "Sign in failed: " + (error.message || String(error));
+  } catch(error) {
+    status.textContent = "Sign in failed: " + (error.message || String(error));
+    button.disabled = false;
   }
-})();
+};
 </script>
 </body>
 </html>
