@@ -1,326 +1,569 @@
-
 <!doctype html>
 <html lang="en">
-
 <head>
-
   <meta charset="utf-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-
-  <title>MyMedBridge | Patient Sign In</title>
-
-  <link rel="stylesheet" href="./style.css">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>MyMedBridge 2.7 | Patient Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-
-  <style>
-
-    .login-card {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 30px;
-      margin: 25px 0;
-      text-align: center;
-      border: 1px solid #dce5eb;
-    }
-
-    .loader {
-      width: 45px;
-      height: 45px;
-      border: 5px solid #e0f2f4;
-      border-top: 5px solid #078492;
-      border-radius: 50%;
-      margin: 25px auto;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(360deg);
-      }
-
-    }
-
-    #error {
-      color: #a52c36;
-      font-weight: 500;
-      overflow-wrap: anywhere;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-  </style>
-
-</head>
-
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="./style.css">
+<style>[hidden]{display:none!important} #allergy-form label{display:block;margin:8px 0} #allergy-form input{font:inherit;max-width:100%} .record-note{display:block;font-size:.78rem;color:#526878;margin-top:8px;font-style:italic}</style>
+<style>
+:root{--bg:#edf5f7;--card:#fff;--ink:#142d43;--accent:#087f83} body{background:var(--bg);color:var(--ink);font:16px system-ui;margin:0} main{max-width:1000px;margin:auto;padding:18px} .app-header{background:#142d43;color:white;padding:24px;border-radius:18px} #record>section,#record>ul,.dashboard,.panel{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;margin:12px 0} #record>ul{padding-left:36px} button,.primary-button{background:var(--accent);color:white;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:4px} input,select,textarea{font:inherit;padding:8px;max-width:100%;box-sizing:border-box} label{display:block;margin:8px 0} nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0} nav a{color:var(--ink);padding:8px;border:1px solid #789;border-radius:8px} .dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px} .stat-card{background:var(--card);color:var(--ink);padding:12px} .stat-card strong{display:block;font-size:1.6em}   .muted{color:inherit;opacity:.8} #trend-svg{width:100%;height:auto} @media print{body.print-id main>*:not(#record),body.print-id #record>*:not(#emergency){display:none!important} body.print-summary button,body.print-summary nav,body.print-summary form,body.print-summary #share-link,body.print-summary #qr,body.print-summary #personal{display:none!important} body{background:white;color:black} }
+</style><style>
+html{scroll-behavior:smooth} body{background:#eef5f7} main{max-width:780px} #record>section{border:1px solid #dbe6ea;box-shadow:0 2px 8px #142d4309;padding:20px;margin:16px 0;scroll-margin-top:16px} h2{font-size:1.2em;margin:0 0 12px;color:#142d43} #identity{font-size:1.05em;font-weight:600} nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px} nav a{text-align:center;background:white;border:1px solid #c8dce0;text-decoration:none;padding:14px 6px;font-weight:600} #record ul{padding-left:20px} #record li{padding:9px 0;border-bottom:1px solid #e5edf0} #med-controls>div{padding:12px 0;border-bottom:1px solid #dbe6ea} details{margin-top:12px} summary{cursor:pointer;color:#087f83;font-weight:600} #qr img,#qr canvas{max-width:100%;height:auto} #share-link{width:100%} @media print{nav,button,form{display:none!important}}
+</style><style>.collapse-toolbar{display:flex;flex-wrap:wrap;gap:8px}.collapse-toolbar button{flex:1}.record-fold{margin:0}.record-fold>summary{font-size:1.2em;color:#142d43;padding:4px 0}.record-fold[open]>summary{margin-bottom:12px}.record-fold>summary::marker{color:#087f83}@media print{.collapse-toolbar{display:none!important}}</style><style>.dose-row{background:#f0f6f8;border-radius:10px;padding:10px;margin:10px 0}.dose-row p{margin:6px 0}#med-alert:not(:empty){background:#fff3df;padding:10px;border-radius:8px}</style><style>.lab-flag{font-weight:800;margin-left:.45em}.lab-high{color:#dc2626}.lab-low{color:#2563eb}.lab-value{font-weight:600}.lab-date{display:block;font-size:.8em;color:#526878}</style><style>#vitals{list-style:none;padding-left:0!important} #vitals li:not(.record-note){background:#f4f8fa;border:1px solid #dbe6ea;border-radius:10px;padding:12px;margin:8px 0} #vitals .lab-value,#results .lab-value{font-size:1.18em;font-weight:700;margin:4px 0} .lab-date{margin-top:5px}</style></head>
 <body>
-
   <main>
-
-    <!-- MyMedBridge Header -->
-
     <header class="app-header">
+  <h1>💊 MyMedBridge</h1>
+  <p>
+    Bridging Information. Empowering Care.
+  </p>
+</header>
 
-      <h1>💊 MyMedBridge</h1>
-
-      <p>
-        Bridging Information, Empowering Care.
-      </p>
-
-    </header>
-
-    <!-- Patient Authentication -->
-
-    <section class="login-card">
-
-      <h2 id="login-title">
-        Starting Patient Sign In
-      </h2>
-
-      <div id="loader"
-           class="loader"
-           aria-hidden="true">
-      </div>
-
-      <p id="login-message" role="status">
-
-        Connecting to the SMART on FHIR sandbox.
-
-        Please wait while we redirect you
-        to the patient sign-in page.
-
-      </p>
-
-      <p class="muted">
-
-        After signing in, you will automatically
-        return to your MyMedBridge dashboard.
-
-      </p>
-
-      <!-- Authentication Error -->
-
-      <p id="error" role="alert"></p>
-
-      <!-- Retry Button -->
-
-      <button id="retry-button"
-              type="button"
-              hidden>
-
-        Try Again
-
-      </button>
-
-      <p>
-
-        <a href="./index.html">
-
-          Return to MyMedBridge
-
-        </a>
-
-      </p>
-
-      <p class="muted">
-
-        Educational prototype.
-        Use synthetic sandbox patient data only.
-
-      </p>
-
+    <section id="signed-out">
+      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
+      <ul>
+        <li><a class="primary-button" href="./launch.html">Sign in</a></li>
+        <li><a href="./health.html">Health check</a></li>
+      </ul>
     </section>
 
-    <!-- Developer Information -->
+<section id="record" hidden>
+<section class="patient-card"><h2 id="welcome">Patient information</h2><p id="identity"></p><p id="sync" class="muted"></p><small>Educational sandbox • Limited record preview</small></section>
+<section id="appointment"><h2>Next doctor's appointment</h2><p id="next-appointment">No personal appointment entered.</p><details><summary>Add or update appointment</summary><form id="appointment-form"><label>Date <input type="date" id="appointment-date" required></label><label>Description <input id="appointment-description" required maxlength="200"></label><button>Save appointment</button></form></details><small>Personal entry, not a confirmed provider booking.</small></section>
+<nav aria-label="Quick links"><a href="#medication-section">💊 Medications</a><a href="#vital-section">♥ Vitals</a><a href="#allergy-section">⚠ Allergies</a><a href="#my-records">📋 My records</a><a href="#emergency">☎ Emergency contact</a></nav>
+<div hidden><span id="med-count"></span><span id="condition-count"></span><span id="allergy-count"></span></div>
+<section id="medtrack"><h2>Medications taken</h2><p>Set dose times according to your prescription. Reminders work only while this page is running; browser notifications require permission and device support. Entries reset when you leave. Do not rely on this prototype for medication timing.</p><div id="med-alert" role="status" aria-live="polite"></div><div id="med-controls"></div></section>
+<div class="collapse-toolbar"><button type="button" id="collapse-all">Collapse all sections</button><button type="button" id="expand-all">Expand all sections</button></div>
+<section id="medication-section"><h2>Medication list</h2><p class="muted">Up to five active or held prescriptions. Confirm your actual regimen with your care team.</p><ul id="medications"></ul></section>
+<section id="conditions"><h2>Health conditions</h2><p class="muted">Up to five documented conditions, prioritizing explicit prescription indication links. Other conditions may not relate to the displayed medications.</p><ul id="problems"></ul></section>
+<section id="vital-section"><h2>Vitals</h2><ul id="vitals"></ul><details><summary>View health trends</summary><section id="trends"><h2>Health trends</h2><label>Reading <select id="trend-select"></select></label><div id="trend-output"></div></section>
+</details></section>
+<section><h2>Labs / clinical results</h2><ul id="results"></ul><p class="record-note"><strong class="lab-high">H</strong> – High &nbsp; <strong class="lab-low">L</strong> – Low. Unflagged results may lack interpretation data.</p></section>
+<section><h2>Immunizations</h2><p class="muted">Past three years</p><ul id="immunizations"></ul></section>
+<section id="allergy-section">      <h2>Allergies</h2>
+      <ul id="allergies"></ul>
+      <h3>Patient-reported allergies</h3>
+      <p class="muted">Temporary entries, not clinically verified or saved to FHIR. Not included in the shared summary.</p>
+      <ul id="reported-allergies"></ul>
+      <form id="allergy-form">
+        <label>Allergy <input id="allergy-name" required maxlength="120" placeholder="e.g. Penicillin"></label>
+        <label>Reaction <input id="allergy-reaction" maxlength="200" placeholder="e.g. Hives"></label>
+        <button type="submit">+ Add Allergy</button>
+      </form>
+</section>
+<section id="emergency"><h2>Emergency contact</h2><label>Name <input autocomplete="off"></label><label>Relationship <input></label><label>Phone <input type="tel"></label><small>Temporary personal entry.</small></section>
+<section id="my-records"><h2>My records</h2><button id="print-summary">Print / save dashboard as PDF</button><details><summary>Health timeline</summary><ul id="timeline-list"></ul></details><details id="personal"><summary>Personal health planner</summary><p>Temporary entries; not sent to the EHR.</p><div id="planner"></div></details></section>
+      <section>
+        <h2>SMART Health Link</h2>
+        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server. Use synthetic sandbox data only. Anyone with the generated link may access the shared summary.</p>
+        <p><button id="share" type="button">Create health link</button> <button id="generate-qr" type="button">Generate QR code</button></p>
+        <p id="share-status" class="muted"></p>
+        <textarea id="share-link" hidden readonly></textarea>
+        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
+      </section>
 
+<p><a href="./" id="sign-out">Sign out</a></p></section>
+    <p id="error" class="error" hidden></p>
     <footer class="app-footer">
+  <strong>MyMedBridge</strong>
 
-      <strong>MyMedBridge</strong>
+  <p>Developed by Gerlinda Desrosiers</p>
 
-      <p>Developed by Gerlinda Desrosiers</p>
+  <p>SMART on FHIR | HL7 Break the Code</p>
 
-      <p>SMART on FHIR | HL7 Break the Code</p>
-
-      <p>Educational Prototype</p>
-
-    </footer>
-
+  <p>Educational Prototype</p>
+</footer>
   </main>
-
   <script>
+    var params = new URLSearchParams(location.search);
+    var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+    var summary = null;
+    var failed = new Set();
+    var incomplete = new Set();
+    document.getElementById("allergy-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      if (!summary) return;
+      var name = document.getElementById("allergy-name").value.trim();
+      var reaction = document.getElementById("allergy-reaction").value.trim();
+      if (!name) return;
+      var li = document.createElement("li");
+      li.textContent = name + " — " + (reaction || "Reaction not reported") + " (patient-reported) ";
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.onclick = function() { li.remove(); };
+      li.appendChild(remove);
+      document.getElementById("reported-allergies").appendChild(li);
+      this.reset();
+    });
 
-    // SMART Health IT R4 Sandbox Configuration
+    FHIR.oauth2.ready()
+      .then(loadSummary)
+      .then(function(data){showSummary(data); enhance(data);})
+      .catch(function (error) {
+        if (cameBackFromAuth || summary) showError(error);
+      });
 
-    var launchOptions = [
+    document.getElementById("sign-out").addEventListener("click", function (event) {
+      event.preventDefault();
+      sessionStorage.clear();
+      location.href = "./";
+    });
 
-      3, "", "", "AUTO",
+    document.getElementById("share").addEventListener("click", function () {
+      createHealthLink(summary).catch(function (error) {
+        document.getElementById("share-status").textContent = error.message || String(error);
+      });
+    });
 
-      0, 0, 0,
+    // The sandbox does not implement Patient/$summary. These reads are the
+    // sections of an International Patient Summary, scoped to the signed-in patient.
+    function loadSummary(client) {
+      var id = client.patient.id;
+      return Promise.all([
+        client.patient.read(),
+        search(client, "Condition", id),
+        search(client, "AllergyIntolerance", id),
+        search(client, "MedicationRequest", id),
+        search(client, "Immunization", id),
+        search(client, "Observation", id)
+      ]).then(function (rows) {
+        summary = {
+          patient: rows[0],
+          problems: rows[1],
+          allergies: rows[2],
+          medications: rows[3],
+          immunizations: rows[4],
+          results: rows[5]
+        };
+        return summary;
+      });
+    }
 
-      "", "", "", "", "", "", "",
+    async function search(client,type,patientId){let rows=[];try{let url=type+'?patient='+encodeURIComponent(patientId)+'&_count=100';for(let page=0;url&&page<30;page++){let bundle=await client.request(url);if(!bundle||bundle.resourceType!=='Bundle')throw Error('Invalid search response');rows.push(...(bundle.entry||[]).map(e=>e.resource).filter(r=>r&&r.resourceType===type));url=(bundle.link||[]).find(l=>l.relation==='next')?.url;if(url){let base=new URL(client.state.serverUrl);let next=new URL(url,base.href.replace(/\/$/,'')+'/');if(next.origin!==base.origin||!next.pathname.startsWith(base.pathname.replace(/\/$/,'')+'/')){incomplete.add(type);return rows;}url=next.href;}}if(url)incomplete.add(type);return rows;}catch(e){failed.add(type);return rows;}}
 
-      0, 1, ""
+    function showSummary(data) {
+      document.getElementById("med-count").textContent = failed.has("MedicationRequest") ? "—" : data.medications.length + (incomplete.has("MedicationRequest") ? "+" : "");
 
-    ];
+document.getElementById("condition-count").textContent = failed.has("Condition") ? "—" : data.problems.length + (incomplete.has("Condition") ? "+" : "");
 
-    // Encode Sandbox Launch Configuration
+document.getElementById("allergy-count").textContent = failed.has("AllergyIntolerance") ? "—" : data.allergies.length + (incomplete.has("AllergyIntolerance") ? "+" : "");
+      document.getElementById("signed-out").hidden = true;
+      document.getElementById("record").hidden = false;
+      var patient = data.patient;
+      document.getElementById("identity").textContent = [
+        formatName(patient),
+        patient.gender || "gender not recorded",
+        "DOB: " + formatDate(patient.birthDate),
+        formatAge(patient.birthDate)
+      ].join(" · ");
+      fillList("problems", prioritizedProblems(data).slice(0,5), function (item) { return cleanCondition(item); });
+      fillList("allergies", data.allergies, function (item) {
+        var reactions = (item.reaction || []).flatMap(function(r) { return (r.manifestation || []).map(codeText); }).filter(Boolean);
+        return (codeText(item.code) || "Allergy") + " — " + (reactions.join(", ") || "Reaction not recorded");
+      });
+      fillList("medications", activeMeds(data.medications).slice(0,5), function (item) {
 
-    var sandboxIss =
+  var name = medicationName(item) + ' (' + (item.status || 'unknown') + ')' ;
 
-      "https://launch.smarthealthit.org/v/r4/sim/" +
+  var instructions = (item.dosageInstruction || [])
+    .map(function (dose) {
+      return dose.text;
+    })
+    .filter(Boolean)
+    .join("; ");
 
-      btoa(JSON.stringify(launchOptions))
+  return name + " — " +
+    (instructions || "Prescription frequency unavailable • Demo example only: " + demoFrequency(item) + " (not a dosing instruction)");
 
-        .replace(/=+$/g, "")
+});
+      fillList("immunizations", data.immunizations.filter(recentVaccine).sort(function(a,b) {
+        return (b.occurrenceDateTime || "").localeCompare(a.occurrenceDateTime || "");
+      }), function(item) {
+        return (codeText(item.vaccineCode) || "Vaccine") + " — " + (item.occurrenceDateTime ? formatDate(item.occurrenceDateTime) : item.occurrenceString || "Date not recorded") + " | Status: " + (item.status || "Unknown");
+      });
+      var observations = data.results.filter(function(r) { return !["entered-in-error", "cancelled"].includes(r.status); });
+      renderVitals(observations.filter(isVital).filter(hasReading).sort(newest).slice(0,6));
+      renderLabs(observations.filter(function(r) { return !isVital(r) && hasReading(r) && (r.category || []).some(c => (c.coding || []).some(x => x.code === "laboratory")); }).sort(newest).slice(0,6));
+      var types = {problems:"Condition", allergies:"AllergyIntolerance", medications:"MedicationRequest", immunizations:"Immunization", vitals:"Observation", results:"Observation"};
+      Object.keys(types).forEach(function(id) {
+        if (!failed.has(types[id]) && !incomplete.has(types[id])) return;
+        var li = document.createElement("small");
+        li.className="record-note"; li.textContent = failed.has(types[id]) ? "* Retrieval failed; records unavailable." : "* Additional records may exist.";
+        document.getElementById(id).after(li);
+      });
+    }
 
-        .replace(/\+/g, "-")
+function cleanCondition(r){return codeText(r.code).replace(/\s*\((disorder|finding|situation|symptom)\)\s*$/i,'').trim();}
+function clinicalProblems(rows){const seen=new Set();return rows.filter(r=>{let t=codeText(r.code), k=cleanCondition(r).toLowerCase();if(!k||seen.has(k)||/employment|unemployed|labor force|criminal record|PRAPARE|social history|housing|food insecurity|education level|social contact|medication review|\(situation\)/i.test(t)&&!/history of myocardial infarction/i.test(t)||/entered-in-error|refuted/i.test(codeText(r.verificationStatus)))return false;seen.add(k);return true;});}
+function prioritizedProblems(data){const meds=activeMeds(data.medications).slice(0,5);const refs=new Set(meds.flatMap(m=>(m.reasonReference||[]).map(r=>r.reference)));const codes=new Set(meds.flatMap(m=>(m.reasonCode||[]).flatMap(c=>(c.coding||[]).map(x=>x.system+'|'+x.code))));function linked(r){return [...refs].some(x=>x&&(x==='Condition/'+r.id||x.endsWith('/Condition/'+r.id)))||(r.code?.coding||[]).some(x=>codes.has(x.system+'|'+x.code));}function rank(r){let t=codeText(r.code);return (/\(finding\)|\(symptom\)/i.test(t)?0:100)+Number(linked(r))*40+(/myocardial infarction|ischemic heart|cerebrovascular|hypertension|coronary/i.test(t)?20:0)+(/acute viral|sinusitis/i.test(t)?-5:0);}return clinicalProblems(data.problems).sort((a,b)=>rank(b)-rank(a));}
+function demoFrequency(r){let n=medicationName(r).toLowerCase();return /nitroglycerin/.test(n)?'as needed':/hydrochlorothiazide|lisinopril|amlodipine|clopidogrel/.test(n)?'once a day':['once a day','twice a day','3 times a day','as needed'][Math.abs([...n].reduce((a,c)=>a+c.charCodeAt(0),0))%4];}
+function activeMeds(rows){return rows.filter(r=>r.status === 'active' || r.status === 'on-hold');}
+function recentVaccine(r){let d=new Date();d.setFullYear(d.getFullYear()-3);return Date.parse(r.occurrenceDateTime)>=+d && Date.parse(r.occurrenceDateTime)<=Date.now();}
+function obsDate(r){return r.effectiveDateTime || (r.effectivePeriod||{}).start || r.effectiveInstant || '';}
+function newest(a,b){return obsDate(b).localeCompare(obsDate(a));}
+function hasReading(r){return !!(valueText(r,false)||(r.component||[]).some(c=>valueText(c,false)));}
 
-        .replace(/\//g, "_") +
+function labFlag(r) {
+  const codes=(r.interpretation||[]).flatMap(i=>(i.coding||[]).filter(c=>c.system==='http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation'||c.system==='http://hl7.org/fhir/v3/ObservationInterpretation').map(c=>c.code));
+  const high=codes.some(c=>['H','HH','HU'].includes(c)), low=codes.some(c=>['L','LL','LU'].includes(c));
+  if(high!==low) return high?'H':'L';
+  if((r.interpretation||[]).length) return '';
+  const q=r.valueQuantity, ranges=r.referenceRange||[];
+  if(!q||!Number.isFinite(q.value)||q.comparator||ranges.length!==1) return '';
+  const range=ranges[0];
+  if((range.appliesTo||[]).length||range.age||range.type) return '';
+  const same=b=>b&&Number.isFinite(b.value)&&!b.comparator&&((q.system&&q.code&&q.system===b.system&&q.code===b.code)||(!q.system&&!b.system&&q.unit&&q.unit===b.unit));
+  if(same(range.low)&&same(range.high)&&range.low.value>range.high.value) return '';
+  if(same(range.high)&&q.value>range.high.value) return 'H';
+  if(same(range.low)&&q.value<range.low.value) return 'L';
+  return '';
+}
+function renderLabs(items){
+  const list=document.getElementById('results'); list.textContent='';
+  if(!items.length){const li=document.createElement('li');li.textContent='No records retrieved';list.append(li);return;}
+  for(const r of items){
+    const li=document.createElement('li');list.append(li);
+    const add=(tag,text,cls,parent=li)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n;};
+    add('div',friendlyLab(r.code));
+    const readings=valueText(r,false)?[r]:(r.component||[]).filter(c=>valueText(c,false));
+    for(const c of readings){
+      const line=add('div','','lab-value');
+      add('span',(c===r?'':friendlyLab(c.code)+': ')+valueText(c,false).replace(/10\*([36])\/uL/g,(_,n)=>'× 10'+(n==='3'?'³':'⁶')+'/µL'),'',line);
+      const flag=labFlag(c);if(flag){const mark=add('strong',flag,'lab-flag '+(flag==='H'?'lab-high':'lab-low'),line);mark.setAttribute('aria-label',flag==='H'?'High':'Low');}
+    }
+    add('span','Recorded: '+formatDate(obsDate(r))+(r.status && r.status!=='final'?' · '+r.status:''),'lab-date');
+  }
+}
 
-      "/fhir";
-
-    // Start SMART on FHIR Authentication
-
-    async function startSignIn() {
-
-      document.getElementById("login-title")
-        .textContent = "Starting Patient Sign In";
-
-      document.getElementById("login-message")
-        .textContent =
-          "Connecting to the SMART on FHIR sandbox. " +
-          "Please wait while we redirect you.";
-
-      document.getElementById("loader")
-        .hidden = false;
-
-      document.getElementById("retry-button")
-        .hidden = true;
-
-      document.getElementById("error")
-        .textContent = "";
-
-      try {
-
-        // Verify FHIR Client Library Loaded
-
-        if (
-
-          typeof FHIR === "undefined" ||
-
-          !FHIR.oauth2
-
-        ) {
-
-          throw new Error(
-
-            "The SMART on FHIR client library " +
-            "could not be loaded."
-
-          );
-
-        }
-
-        // Authorize Patient Access
-
-        await FHIR.oauth2.authorize({
-
-          // Public Sandbox Client ID
-
-          clientId: "my_web_app",
-
-          // FHIR Resource Access Permissions
-
-          scope: [
-
-            "launch/patient",
-
-            "openid",
-
-            "fhirUser",
-
-            "patient/Patient.read",
-
-            "patient/AllergyIntolerance.read",
-
-            "patient/Condition.read",
-
-            "patient/MedicationRequest.read",
-
-            "patient/Immunization.read",
-
-            "patient/Observation.read"
-
-          ].join(" "),
-
-          // Return Patient to MyMedBridge Dashboard
-
-          redirectUri: "index.html",
-
-          // SMART Health IT Sandbox
-
-          iss: sandboxIss
-
-        });
-
-      } catch (error) {
-
-        showLoginError(error);
-
+function fillList(id, items, label) {
+      var list = document.getElementById(id);
+      list.textContent = "";
+      items = items.filter(function(item) { return label(item) !== null; });
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.textContent = "No records retrieved";
+        list.appendChild(empty);
+        return;
       }
-
+      items.forEach(function (item) {
+        var li = document.createElement("li");
+        li.textContent = label(item) || "Unnamed";
+        list.appendChild(li);
+      });
     }
 
-    // Display Authentication Errors
+    // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
+    // then put that short manifest URL in the link. Spec:
+    // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
+    async function createHealthLink(data) {
+      var status = document.getElementById("share-status");
+      if (!data || failed.size || incomplete.size) throw new Error("Cannot share an incomplete patient summary.");
+      status.textContent = "Encrypting the summary…";
+      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+      var bundle = ipsBundle(data);
+      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+      var key = base64url(keyBytes);
+      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
+        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+        .encrypt(keyBytes);
 
-    function showLoginError(error) {
+      status.textContent = "Hosting the encrypted file…";
+      var created = await fetch("https://api.vaxx.link/api/shl", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}"
+      });
+      if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
+      var shl = await created.json();
+      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
+        method: "POST",
+        headers: {
+          "content-type": "application/fhir+json",
+          authorization: "Bearer " + shl.managementToken
+        },
+        body: token
+      });
+      if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
 
-      document.getElementById("login-title")
-        .textContent = "Unable to Start Sign In";
+      var payload = {
+        url: "https://api.vaxx.link/api/shl/" + shl.id,
+        key: key,
+        label: "International Patient Summary"
+      };
+      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
+      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
 
-      document.getElementById("login-message")
-        .textContent =
-          "MyMedBridge could not connect to " +
-          "the SMART authentication service.";
-
-      document.getElementById("loader")
-        .hidden = true;
-
-      document.getElementById("error")
-        .textContent =
-
-          error && error.message
-
-            ? error.message
-
-            : String(error);
-
-      document.getElementById("retry-button")
-        .hidden = false;
-
+      var box = document.getElementById("share-link");
+      box.hidden = false;
+      box.value = viewer;
+      document.getElementById("qr").replaceChildren();
+      status.textContent = "Health link ready. Select Generate QR code to scan.";
     }
 
-    // Retry Authentication
+    document.getElementById('generate-qr').onclick=async function(){try{let box=document.getElementById('share-link');if(!box.value)await createHealthLink(summary);drawQr(box.value);document.getElementById('share-status').textContent='Scan the QR code or copy the link.';}catch(e){document.getElementById('share-status').textContent=e.message;}};
+    function drawQr(text) {
+      var holder = document.getElementById("qr");
+      holder.style.display = "block";
+      holder.textContent = "";
+      new QRCode(holder, {
+        text: text,
+        width: 240,
+        height: 240,
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    }
 
-    document.getElementById("retry-button")
+    function ipsBundle(data) {
+      var patient = data.patient;
+      var entries = [entry(patient)];
+      var problems = data.problems.map(entry);
+      var allergies = data.allergies.map(entry);
+      var medications = data.medications.map(entry);
+      var immunizations = data.immunizations.map(entry);
+      var results = data.results.map(entry);
+      entries = entries.concat(problems, allergies, medications, immunizations, results);
 
-      .addEventListener("click", startSignIn);
+      var composition = {
+        resourceType: "Composition",
+        status: "final",
+        type: loinc("60591-5", "Patient summary Document"),
+        subject: { reference: "urn:uuid:" + patient.id },
+        date: new Date().toISOString(),
+        title: "International Patient Summary",
+        author: [{ display: "SMART Patient App" }],
+        section: [
+          section("Problems", "11450-4", problems),
+          section("Allergies and intolerances", "48765-2", allergies),
+          section("Medications", "10160-0", medications),
+          section("Immunizations", "11369-6", immunizations),
+          section("Results", "30954-2", results)
+        ]
+      };
+      entries.unshift(entry(composition));
 
-    // Automatically Start Patient Sign In
+      return {
+        resourceType: "Bundle",
+        type: "document",
+        timestamp: new Date().toISOString(),
+        entry: entries
+      };
+    }
 
-    startSignIn();
+    function entry(resource) {
+      if (!resource.id) resource.id = crypto.randomUUID();
+      return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
+    }
 
+    function section(title, code, entries) {
+      var section = { title: title, code: loinc(code, title) };
+      if (entries.length) {
+        section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
+      } else {
+        section.emptyReason = { text: "No information available" };
+      }
+      return section;
+    }
+
+    function loinc(code, display) {
+      return { coding: [{ system: "http://loinc.org", code: code, display: display }] };
+    }
+
+    function codeText(codeable) {
+      if (!codeable) return "";
+      if (codeable.text) return codeable.text;
+      var coding = (codeable.coding || [])[0];
+      return (coding && (coding.display || coding.code)) || "";
+    }
+
+    function medicationName(resource) {
+      return codeText(resource.medicationCodeableConcept)
+        || (resource.medicationReference && resource.medicationReference.display)
+        || "Medication";
+    }
+
+    function formatDate(value) {
+      if (!value) return "Date not recorded";
+      var m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})(?:T|$)/);
+      return m ? new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(m[1]+'-'+m[2]+'-'+m[3]+'T00:00:00Z')) : value + " (partial or unformatted date)";
+    }
+    function hasCode(code, values) {
+      return ((code && code.coding) || []).some(function(c) { return c.system === "http://loinc.org" && values.includes(c.code); });
+    }
+    function isBP(r) {
+      return hasCode(r.code, ["85354-9", "55284-4"]) || /blood pressure panel/i.test(codeText(r.code));
+    }
+    function isVital(r) {
+      return isBP(r) || hasCode(r.code,["8480-6","8462-4","8867-4","9279-1","8310-5","8302-2","29463-7","39156-5","2708-6","59408-5"]) || (r.category || []).some(function(c) { return (c.coding || []).some(function(x) { return x.code === "vital-signs"; }); });
+    }
+    function valueText(r, round) {
+      var q = r.valueQuantity;
+      if (q && Number.isFinite(q.value)) return (q.comparator || "") + q.value.toFixed(1) + (q.unit || q.code ? " " + (q.unit || q.code) : "");
+      if (r.valueString) return r.valueString;
+      if (r.valueCodeableConcept) return codeText(r.valueCodeableConcept);
+      if (typeof r.valueBoolean === "boolean") return String(r.valueBoolean);
+      if (Number.isFinite(r.valueInteger)) return r.valueInteger.toFixed(1);
+      return "";
+    }
+    function friendlyLab(code){let t=codeText(code)||'Result';let pairs=[[/^Erythrocytes/i,'Red blood cell count (RBC)'],[/^Leukocytes/i,'White blood cell count (WBC)'],[/^Platelets/i,'Platelet count'],[/^MCHC/i,'MCHC'],[/^Hemoglobin \[Mass/i,'Hemoglobin'],[/^Sodium/i,'Sodium'],[/^Cholesterol in HDL/i,'HDL cholesterol'],[/^Cholesterol in LDL/i,'LDL cholesterol']];for(let [re,label] of pairs)if(re.test(t))return label;return t;}
+function displayVital(r){
+ const q=r.valueQuantity;
+ if(!q || !Number.isFinite(q.value))return valueText(r,false);
+ const u=q.code||q.unit||'', v=q.value, prefix=q.comparator||'';
+ if(hasCode(r.code,['8310-5']) && ['Cel','°C','C','degC'].includes(u))return prefix+(v*9/5+32).toFixed(1)+' °F';
+ if(hasCode(r.code,['8310-5']) && ['[degF]','°F','degF'].includes(u))return prefix+v.toFixed(1)+' °F';
+ if(hasCode(r.code,['29463-7']) && u==='kg')return prefix+(v/0.45359237).toFixed(1)+' lbs ('+prefix+v.toFixed(1)+' kg)';
+ if(hasCode(r.code,['29463-7']) && ['[lb_av]','lb','lbs'].includes(u))return prefix+v.toFixed(1)+' lbs ('+prefix+(v*0.45359237).toFixed(1)+' kg)';
+ if(hasCode(r.code,['8302-2']) && u==='cm'){const inches=v/2.54;return prefix+Math.floor(inches/12)+' ft '+(inches%12).toFixed(1)+' in ('+prefix+v.toFixed(1)+' cm)';}
+ if(hasCode(r.code,['8867-4']) && ['/min','{beats}/min','bpm'].includes(u))return prefix+v.toFixed(1)+' bpm';
+ if(hasCode(r.code,['9279-1']) && ['/min','{breaths}/min'].includes(u))return prefix+v.toFixed(1)+' breaths/min';
+ return valueText(r,false);
+}
+function renderVitals(items){
+ const list=document.getElementById('vitals');list.replaceChildren();
+ for(const r of items){
+  let line=resultLine(r);if(!line)continue;
+  const li=document.createElement('li');list.append(li);
+  const name=document.createElement('div');name.textContent=isBP(r)?'Blood pressure':friendlyLab(r.code);li.append(name);
+  const val=document.createElement('div');val.className='lab-value';val.textContent=isBP(r)?line.split(' | ')[0].replace(/^Blood Pressure:\s*|^Blood Pressure:\s*/,''):displayVital(r)||line.split(' | ')[0];li.append(val);
+  const date=document.createElement('span');date.className='lab-date';date.textContent='Recorded: '+formatDate(obsDate(r))+(r.status&&r.status!=='final'?' · '+r.status:'');li.append(date);
+ }
+ if(!list.children.length){const li=document.createElement('li');li.textContent='No records retrieved';list.append(li);}
+}
+
+function resultLine(r) {
+      var name = friendlyLab(r.code);
+      var date = r.effectiveDateTime || (r.effectivePeriod || {}).start || r.effectiveInstant;
+      var suffix = " | " + formatDate(date) + (r.status ? " | " + r.status : "");
+      var parts = r.component || [];
+      if (isBP(r)) {
+        var sys = parts.find(function(c) { return hasCode(c.code,["8480-6"]) && valueText(c,false); });
+        var dia = parts.find(function(c) { return hasCode(c.code,["8462-4"]) && valueText(c,false); });
+        if (!sys && !dia) return null;
+        var a = sys && sys.valueQuantity, b = dia && dia.valueQuantity;
+        if (a && b && a.code === "mm[Hg]" && b.code === "mm[Hg]" && !a.comparator && !b.comparator) return "Blood Pressure: " + a.value.toFixed(1) + "/" + b.value.toFixed(1) + " mmHg" + suffix;
+        return "Blood Pressure: Systolic " + (sys ? valueText(sys,false) : "Not recorded") + "; Diastolic " + (dia ? valueText(dia,false) : "Not recorded") + suffix;
+      }
+      var round = !isVital(r);
+      var value = isVital(r)?displayVital(r):valueText(r,round);
+      if (value) return name + ": " + (hasCode(r.code,["8867-4"])?value.replace(/\s+\/min$/, " bpm"):value.replace(/10\*([36])\/uL/g,(_,n)=>"× 10"+(n==="3"?"³":"⁶")+"/µL")) + suffix;
+      var readings = parts.map(function(c) { var v = valueText(c,round); return v ? (codeText(c.code) || "Component") + ": " + v : ""; }).filter(Boolean);
+      if (readings.length) return name + " — " + readings.join("; ") + suffix;
+      if (hasCode(r.code,["8480-6","8462-4"])) return null;
+      return name + " — " + (codeText(r.dataAbsentReason) || "No supported reading available") + suffix;
+    }
+
+    function formatName(patient) {
+      var names = Array.isArray(patient.name) ? patient.name : [];
+      var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
+      if (!name) return "Name not recorded";
+      if (name.text) return name.text;
+      var given = Array.isArray(name.given) ? name.given.join(" ") : "";
+      return (given + " " + (name.family || "")).trim() || "Name not recorded";
+    }
+
+    function formatAge(birthDate) {
+      if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return "exact age unavailable";
+      var parts = birthDate.split("-");
+      var year = Number(parts[0]);
+      var month = Number(parts[1] || 1) - 1;
+      var day = Number(parts[2] || 1);
+      var today = new Date();
+      var age = today.getFullYear() - year;
+      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
+      return age + " years";
+    }
+
+    function base64url(value) {
+      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      var binary = "";
+      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+    }
+
+    function showError(error) {
+      var node = document.getElementById("error");
+      node.hidden = false;
+      node.textContent = (error && error.message) || String(error);
+    }
+
+const el=id=>document.getElementById(id);
+function node(tag,text,parent){let n=document.createElement(tag);n.textContent=text;if(parent)parent.appendChild(n);return n;}
+
+function setupDoseTracker(data){
+ const root=el('med-controls'), alertBox=el('med-alert'); root.replaceChildren();
+ const doses=[]; let day=new Date().toDateString();
+ function refresh(){
+  const now=new Date(); if(day!==now.toDateString()){day=now.toDateString();doses.forEach(d=>{d.state='';d.fired=false;});alertBox.textContent='';}
+  doses.forEach(d=>{
+   const time=d.input.value; let due=null;
+   if(time){const [h,m]=time.split(':').map(Number);due=new Date(now);due.setHours(h,m,0,0);}
+   const delta=due?now-due:0;
+   d.status.textContent=d.state || (!due?'Set due time':delta<0?'Scheduled':delta<60000?'Due now':'Overdue — check prescribed instructions');
+   if(d.enabled && due && delta>=0 && !d.fired && !d.state){
+    d.fired=true; node('p','Medication reminder: '+d.name+' — scheduled '+time+'. Check your prescription.',alertBox);
+    if(typeof Notification!=='undefined' && Notification.permission==='granted'){
+     try{new Notification('MyMedBridge medication reminder',{body:'Open MyMedBridge to review your scheduled medication.'});}catch(e){node('p','Device notification unavailable; in-app reminder shown.',alertBox);}
+    }
+   }
+  });
+ }
+ activeMeds(data.medications).slice(0,5).forEach(m=>{
+  const box=node('div','',root), name=medicationName(m);node('strong',name+' ('+m.status+')',box);
+  if(m.status!=='active'){node('p','Prescription on hold; confirm with your care team. Reminders disabled.',box);return;}
+  const instructions=(m.dosageInstruction||[]).map(x=>x.text).filter(Boolean).join('; ');if(instructions)node('p',instructions,box);
+  function addDose(){
+   const row=node('div','',box);row.className='dose-row';
+   const label=node('label','Due time ',row),input=node('input','',label);input.type='time';
+   const status=node('p','Set due time',row),d={name,input,status,state:'',enabled:false,fired:false};doses.push(d);
+   const bell=node('button','🔔 Enable alert',row);bell.type='button';bell.setAttribute('aria-pressed','false');
+   bell.onclick=async()=>{if(d.enabled){d.enabled=false;}else{if(!input.value){status.textContent='Choose a due time first';input.focus();return;}d.enabled=true;d.fired=false;if(typeof Notification!=='undefined'&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}}bell.textContent=d.enabled?'🔔 Alert on — turn off':'🔔 Enable alert';bell.setAttribute('aria-pressed',String(d.enabled));if(d.enabled)node('p',typeof Notification!=='undefined'&&Notification.permission==='granted'?'Alert enabled; device delivery depends on browser support.':'Alert enabled in this page only.',alertBox);refresh();};
+   input.onchange=()=>{d.fired=false;d.state='';refresh();};
+   ['Taken','Missed','Clear'].forEach(v=>{const b=node('button',v,row);b.type='button';b.onclick=()=>{d.state=v==='Clear'?'':v+' — self-reported '+new Date().toLocaleTimeString();refresh();};});
+   const remove=node('button','Remove dose time',row);remove.type='button';remove.onclick=()=>{doses.splice(doses.indexOf(d),1);row.remove();};
+  }
+  addDose();const add=node('button','+ Add dose time',box);add.type='button';add.onclick=addDose;
+ });
+ if(!doses.length)node('p','No active prescriptions available for tracking.',root);
+ refresh();setInterval(refresh,1000);document.addEventListener('visibilitychange',refresh);
+}
+
+function enhance(data){
+ if(!data.allergies.some(r=>/penicillin/i.test(codeText(r.code)))){let li=node('li','Penicillin — demo patient-reported allergy; reaction not specified. ',el('reported-allergies'));let b=node('button','Remove',li);b.type='button';b.onclick=()=>li.remove();}
+ el('appointment-form').onsubmit=e=>{e.preventDefault();el('next-appointment').textContent=formatDate(el('appointment-date').value)+' — '+el('appointment-description').value.trim();};
+
+ el('welcome').textContent='Welcome, '+formatName(data.patient);el('sync').textContent='Records retrieved: '+new Date().toLocaleString();
+ setupDoseTracker(data);
+
+ const groups=new Map();data.results.filter(r=>['final','amended','corrected'].includes(r.status)&&r.valueQuantity&&Number.isFinite(r.valueQuantity.value)&&!r.valueQuantity.comparator&&Number.isFinite(Date.parse(obsDate(r)))).forEach(r=>{let c=(r.code?.coding||[]).find(x=>x.code&&x.system);if(!c)return;let q=r.valueQuantity;let k=c.system+'|'+c.code+'|'+(q.system||'')+'|'+(q.code||q.unit||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
+ let select=el('trend-select');for(let [k,rs] of groups){if(rs.length<2)continue;let o=node('option',codeText(rs[0].code)+' ('+(rs[0].valueQuantity.unit||rs[0].valueQuantity.code||'unit unspecified')+')',select);o.value=k;}
+ function draw(){let out=el('trend-output');out.replaceChildren();let rs=(groups.get(select.value)||[]).slice().sort((a,b)=>Date.parse(obsDate(a))-Date.parse(obsDate(b)));if(rs.length<2){node('p','Not enough comparable readings retrieved.',out);return;}let vs=rs.map(r=>r.valueQuantity.value),ts=rs.map(r=>Date.parse(obsDate(r))),lo=Math.min(...vs),hi=Math.max(...vs),start=ts[0],end=ts.at(-1);let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 160');svg.id='trend-svg';svg.setAttribute('role','img');svg.setAttribute('aria-label','Trend of selected readings; values rounded to one decimal place listed below');let pts=vs.map((v,i)=>[20+280*(ts[i]-start)/(end-start||1),140-120*(v-lo)/(hi-lo||1)]);let line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',pts.map(p=>p.join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#087f83');line.setAttribute('stroke-width','3');svg.append(line);pts.forEach(p=>{let c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r','4');c.setAttribute('fill','#087f83');svg.append(c);});out.append(svg);let ul=node('ul','',out);rs.forEach(r=>node('li',formatDate(obsDate(r))+': '+(isVital(r)?displayVital(r):valueText(r,false)),ul));}select.onchange=draw;draw();
+ ['Symptom journal','Preventive care reminders','Health goals','Questions for my provider','Refill reminders'].forEach(title=>{let section=node('section','',el('planner'));node('h3',title,section);let form=node('form','',section);let label=node('label','Description ',form);let input=node('input','',label);input.required=true;input.maxLength=300;let dl=node('label','Date (optional) ',form);let date=node('input','',dl);date.type='date';let add=node('button','Add',form);add.type='submit';let list=node('ul','',section);form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;let li=node('li',input.value.trim()+(date.value?' — '+date.value:''),list);let check=node('button','Mark complete',li);check.type='button';check.onclick=()=>{let done=check.textContent==='Undo';check.textContent=done?'Mark complete':'Undo';li.style.textDecoration=done?'none':'line-through';};let remove=node('button','Remove',li);remove.type='button';remove.onclick=()=>li.remove();form.reset();};});
+ let timeline=[...clinicalProblems(data.problems).map(r=>[r.onsetDateTime||r.recordedDate,codeText(r.code)]),...data.immunizations.filter(recentVaccine).map(r=>[r.occurrenceDateTime,codeText(r.vaccineCode)]),...data.results.filter(hasReading).filter(r=>isVital(r)||(r.category||[]).some(c=>(c.coding||[]).some(x=>x.code==='laboratory'))).map(r=>[obsDate(r),resultLine(r)])].filter(x=>Number.isFinite(Date.parse(x[0]))&&x[1]).sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).slice(0,20);timeline.forEach(x=>node('li',formatDate(x[0])+' — '+x[1],el('timeline-list')));if(!timeline.length)node('li','No dated records retrieved.',el('timeline-list'));
+
+}
+function printMode(mode){document.body.classList.add(mode);window.print();document.body.classList.remove(mode);}el('print-summary').onclick=()=>printMode('print-summary');
+
+const folds=[];
+let afterTracker=false;
+for(const section of document.querySelectorAll('#record > section')){
+ if(section.id==='medtrack'){afterTracker=true;continue;}
+ if(!afterTracker)continue;
+ const heading=section.querySelector(':scope > h2');if(!heading)continue;
+ const fold=document.createElement('details');fold.className='record-fold';fold.open=true;
+ const title=document.createElement('summary');title.textContent=heading.textContent;heading.remove();fold.append(title);
+ while(section.firstChild)fold.append(section.firstChild);
+ section.append(fold);folds.push(fold);
+}
+el('collapse-all').onclick=()=>folds.forEach(f=>f.open=false);
+el('expand-all').onclick=()=>folds.forEach(f=>f.open=true);
+document.querySelectorAll('#record nav a').forEach(a=>a.addEventListener('click',()=>{const target=document.getElementById(a.hash.slice(1));const fold=target?.querySelector(':scope > .record-fold');if(fold)fold.open=true;}));
+let printStates=null;
+window.addEventListener('beforeprint',()=>{if(printStates===null)printStates=folds.map(f=>f.open);folds.forEach(f=>f.open=true);});
+window.addEventListener('afterprint',()=>{if(printStates!==null){folds.forEach((f,i)=>f.open=printStates[i]);printStates=null;}});
   </script>
-
 </body>
-
 </html>
