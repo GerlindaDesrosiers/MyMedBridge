@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>MyMedBridge 2.6 | Patient Portal</title>
+ <title>MyMedBridge 2.7 | Patient Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="./style.css">
@@ -401,11 +401,11 @@ function fillList(id, items, label) {
     }
     function valueText(r, round) {
       var q = r.valueQuantity;
-      if (q && Number.isFinite(q.value)) return (q.comparator || "") + (round ? q.value.toFixed(1) : q.value) + (q.unit || q.code ? " " + (q.unit || q.code) : "");
+      if (q && Number.isFinite(q.value)) return (q.comparator || "") + q.value.toFixed(1) + (q.unit || q.code ? " " + (q.unit || q.code) : "");
       if (r.valueString) return r.valueString;
       if (r.valueCodeableConcept) return codeText(r.valueCodeableConcept);
       if (typeof r.valueBoolean === "boolean") return String(r.valueBoolean);
-      if (Number.isFinite(r.valueInteger)) return round ? r.valueInteger.toFixed(1) : String(r.valueInteger);
+      if (Number.isFinite(r.valueInteger)) return r.valueInteger.toFixed(1);
       return "";
     }
     function friendlyLab(code){let t=codeText(code)||'Result';let pairs=[[/^Erythrocytes/i,'Red blood cell count (RBC)'],[/^Leukocytes/i,'White blood cell count (WBC)'],[/^Platelets/i,'Platelet count'],[/^MCHC/i,'MCHC'],[/^Hemoglobin \[Mass/i,'Hemoglobin'],[/^Sodium/i,'Sodium'],[/^Cholesterol in HDL/i,'HDL cholesterol'],[/^Cholesterol in LDL/i,'LDL cholesterol']];for(let [re,label] of pairs)if(re.test(t))return label;return t;}
@@ -417,9 +417,9 @@ function displayVital(r){
  if(hasCode(r.code,['8310-5']) && ['[degF]','°F','degF'].includes(u))return prefix+v.toFixed(1)+' °F';
  if(hasCode(r.code,['29463-7']) && u==='kg')return prefix+(v/0.45359237).toFixed(1)+' lbs ('+prefix+v.toFixed(1)+' kg)';
  if(hasCode(r.code,['29463-7']) && ['[lb_av]','lb','lbs'].includes(u))return prefix+v.toFixed(1)+' lbs ('+prefix+(v*0.45359237).toFixed(1)+' kg)';
- if(hasCode(r.code,['8302-2']) && u==='cm'){const inches=v/2.54;return prefix+Math.floor(inches/12)+' ft '+(inches%12).toFixed(1)+' in ('+prefix+v+' cm)';}
- if(hasCode(r.code,['8867-4']) && ['/min','{beats}/min','bpm'].includes(u))return prefix+v+' bpm';
- if(hasCode(r.code,['9279-1']) && ['/min','{breaths}/min'].includes(u))return prefix+v+' breaths/min';
+ if(hasCode(r.code,['8302-2']) && u==='cm'){const inches=v/2.54;return prefix+Math.floor(inches/12)+' ft '+(inches%12).toFixed(1)+' in ('+prefix+v.toFixed(1)+' cm)';}
+ if(hasCode(r.code,['8867-4']) && ['/min','{beats}/min','bpm'].includes(u))return prefix+v.toFixed(1)+' bpm';
+ if(hasCode(r.code,['9279-1']) && ['/min','{breaths}/min'].includes(u))return prefix+v.toFixed(1)+' breaths/min';
  return valueText(r,false);
 }
 function renderVitals(items){
@@ -444,7 +444,7 @@ function resultLine(r) {
         var dia = parts.find(function(c) { return hasCode(c.code,["8462-4"]) && valueText(c,false); });
         if (!sys && !dia) return null;
         var a = sys && sys.valueQuantity, b = dia && dia.valueQuantity;
-        if (a && b && a.code === "mm[Hg]" && b.code === "mm[Hg]" && !a.comparator && !b.comparator) return "Blood Pressure: " + a.value + "/" + b.value + " mmHg" + suffix;
+        if (a && b && a.code === "mm[Hg]" && b.code === "mm[Hg]" && !a.comparator && !b.comparator) return "Blood Pressure: " + a.value.toFixed(1) + "/" + b.value.toFixed(1) + " mmHg" + suffix;
         return "Blood Pressure: Systolic " + (sys ? valueText(sys,false) : "Not recorded") + "; Diastolic " + (dia ? valueText(dia,false) : "Not recorded") + suffix;
       }
       var round = !isVital(r);
@@ -540,7 +540,7 @@ function enhance(data){
 
  const groups=new Map();data.results.filter(r=>['final','amended','corrected'].includes(r.status)&&r.valueQuantity&&Number.isFinite(r.valueQuantity.value)&&!r.valueQuantity.comparator&&Number.isFinite(Date.parse(obsDate(r)))).forEach(r=>{let c=(r.code?.coding||[]).find(x=>x.code&&x.system);if(!c)return;let q=r.valueQuantity;let k=c.system+'|'+c.code+'|'+(q.system||'')+'|'+(q.code||q.unit||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
  let select=el('trend-select');for(let [k,rs] of groups){if(rs.length<2)continue;let o=node('option',codeText(rs[0].code)+' ('+(rs[0].valueQuantity.unit||rs[0].valueQuantity.code||'unit unspecified')+')',select);o.value=k;}
- function draw(){let out=el('trend-output');out.replaceChildren();let rs=(groups.get(select.value)||[]).slice().sort((a,b)=>Date.parse(obsDate(a))-Date.parse(obsDate(b)));if(rs.length<2){node('p','Not enough comparable readings retrieved.',out);return;}let vs=rs.map(r=>r.valueQuantity.value),ts=rs.map(r=>Date.parse(obsDate(r))),lo=Math.min(...vs),hi=Math.max(...vs),start=ts[0],end=ts.at(-1);let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 160');svg.id='trend-svg';svg.setAttribute('role','img');svg.setAttribute('aria-label','Trend of selected readings; exact values listed below');let pts=vs.map((v,i)=>[20+280*(ts[i]-start)/(end-start||1),140-120*(v-lo)/(hi-lo||1)]);let line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',pts.map(p=>p.join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#087f83');line.setAttribute('stroke-width','3');svg.append(line);pts.forEach(p=>{let c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r','4');c.setAttribute('fill','#087f83');svg.append(c);});out.append(svg);let ul=node('ul','',out);rs.forEach(r=>node('li',formatDate(obsDate(r))+': '+(isVital(r)?displayVital(r):valueText(r,false)),ul));}select.onchange=draw;draw();
+ function draw(){let out=el('trend-output');out.replaceChildren();let rs=(groups.get(select.value)||[]).slice().sort((a,b)=>Date.parse(obsDate(a))-Date.parse(obsDate(b)));if(rs.length<2){node('p','Not enough comparable readings retrieved.',out);return;}let vs=rs.map(r=>r.valueQuantity.value),ts=rs.map(r=>Date.parse(obsDate(r))),lo=Math.min(...vs),hi=Math.max(...vs),start=ts[0],end=ts.at(-1);let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 160');svg.id='trend-svg';svg.setAttribute('role','img');svg.setAttribute('aria-label','Trend of selected readings; values rounded to one decimal place listed below');let pts=vs.map((v,i)=>[20+280*(ts[i]-start)/(end-start||1),140-120*(v-lo)/(hi-lo||1)]);let line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',pts.map(p=>p.join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#087f83');line.setAttribute('stroke-width','3');svg.append(line);pts.forEach(p=>{let c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r','4');c.setAttribute('fill','#087f83');svg.append(c);});out.append(svg);let ul=node('ul','',out);rs.forEach(r=>node('li',formatDate(obsDate(r))+': '+(isVital(r)?displayVital(r):valueText(r,false)),ul));}select.onchange=draw;draw();
  ['Symptom journal','Preventive care reminders','Health goals','Questions for my provider','Refill reminders'].forEach(title=>{let section=node('section','',el('planner'));node('h3',title,section);let form=node('form','',section);let label=node('label','Description ',form);let input=node('input','',label);input.required=true;input.maxLength=300;let dl=node('label','Date (optional) ',form);let date=node('input','',dl);date.type='date';let add=node('button','Add',form);add.type='submit';let list=node('ul','',section);form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;let li=node('li',input.value.trim()+(date.value?' — '+date.value:''),list);let check=node('button','Mark complete',li);check.type='button';check.onclick=()=>{let done=check.textContent==='Undo';check.textContent=done?'Mark complete':'Undo';li.style.textDecoration=done?'none':'line-through';};let remove=node('button','Remove',li);remove.type='button';remove.onclick=()=>li.remove();form.reset();};});
  let timeline=[...clinicalProblems(data.problems).map(r=>[r.onsetDateTime||r.recordedDate,codeText(r.code)]),...data.immunizations.filter(recentVaccine).map(r=>[r.occurrenceDateTime,codeText(r.vaccineCode)]),...data.results.filter(hasReading).filter(r=>isVital(r)||(r.category||[]).some(c=>(c.coding||[]).some(x=>x.code==='laboratory'))).map(r=>[obsDate(r),resultLine(r)])].filter(x=>Number.isFinite(Date.parse(x[0]))&&x[1]).sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).slice(0,20);timeline.forEach(x=>node('li',formatDate(x[0])+' — '+x[1],el('timeline-list')));if(!timeline.length)node('li','No dated records retrieved.',el('timeline-list'));
 
