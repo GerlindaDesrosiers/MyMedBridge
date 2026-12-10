@@ -103,7 +103,7 @@ html{scroll-behavior:smooth} body{background:#eef5f7} main{max-width:780px} #rec
 
     Promise.resolve().then(()=>FHIR.oauth2.ready())
       .then(loadSummary)
-      .then(function(data){if(!demoMode){configureDaisy(data);showSummary(data); enhance(data);if(demoMode)el("sync").textContent="Authenticated sandbox records + labeled Daisy educational medication scenario";}})
+      .then(function(data){if(!demoMode){configureDiabetesProfile(data);showSummary(data); enhance(data);if(demoMode)el("sync").textContent="Authenticated sandbox records + labeled Abdul Koepp educational medication scenario";}})
       .catch(function (error) {
         if (!demoMode && (cameBackFromAuth || summary)) showError(error);
       });
@@ -337,7 +337,7 @@ function fillList(id, items, label) {
         type: loinc("60591-5", "Patient summary Document"),
         subject: { reference: "urn:uuid:" + patient.id },
         date: new Date().toISOString(),
-        title: "Patient summary — educational prototype" + (demoMode?" — includes simulated Daisy prescriptions and diet: low carbohydrate, low added sugar":"") + coverage(),
+        title: "Patient summary — educational prototype" + (demoMode?"" — includes simulated Abdul Koepp prescriptions and diet: low carbohydrate, low added sugar") + coverage(),
         author: [{ display: "SMART Patient App" }],
         section: [
           section("Problems", "11450-4", problems),
