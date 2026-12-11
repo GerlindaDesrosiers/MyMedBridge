@@ -55,7 +55,7 @@ html{scroll-behavior:smooth} body{background:#eef5f7} main{max-width:780px} #rec
       </form>
 </section>
 <section id="emergency"><h2>Emergency contact</h2><label>Name <input autocomplete="off"></label><label>Relationship <input></label><label>Phone <input type="tel"></label><small>Temporary personal entry.</small></section>
-<section id="care-journey" hidden><h2>Continuity of care</h2><p class="muted">Simulated facility records for Abdul Koepp. These are educational examples, not retrieved from separate EHRs or used for treatment.</p><label for="care-filter">Filter by facility</label><select id="care-filter"><option value="">All facilities</option><option value="primary">Primary care</option><option value="urgent">Urgent care</option><option value="hospital">Hospital</option></select><div id="care-encounters"></div><button type="button" id="care-export">Download simulated FHIR bundle</button></section><section id="my-records"><h2>My records</h2><button id="print-summary">Download patient summary PDF</button><details><summary>Health timeline</summary><ul id="timeline-list"></ul></details><details id="personal"><summary>Personal health planner</summary><p>Temporary entries; not sent to the EHR.</p><div id="planner"></div></details></section>
+<section id="care-journey" hidden><h2>Continuity of care</h2><p class="muted">Simulated facility records for Abdul Koepp. These are educational examples, not retrieved from separate EHRs or used for treatment.</p><label for="care-filter">Filter by facility</label><select id="care-filter"><option value="">All facilities</option><option value="primary">Primary care</option><option value="urgent">Urgent care</option><option value="hospital">Hospital</option></select><div id="care-encounters"></div><button type="button" id="care-export">Download simulated FHIR bundle</button></section><section id="external-fhir" hidden><h2>External FHIR connections — sandbox only</h2><p>Connect to public test servers using synthetic patient IDs only. Never enter real patient information. No SMART access token is shared. Patient IDs are server-specific; matching is not automatic.</p><form id="external-fhir-form"><label for="external-facility">Facility</label><select id="external-facility"><option>Urgent care</option><option>Hospital</option><option>Primary care</option></select><label for="external-base">Public FHIR R4 sandbox</label><select id="external-base"><option value="https://hapi.fhir.org/baseR4">HAPI public R4 test server</option><option value="https://server.fire.ly/r4">Firely public R4 test server</option></select><label for="external-patient">Synthetic patient ID on selected server</label><input id="external-patient" required pattern="[A-Za-z0-9.-]{1,64}" autocomplete="off"><button type="submit">Retrieve test encounters</button></form><p id="external-status" role="status"></p><div id="external-results"></div><button type="button" id="external-clear">Clear external results</button></section><section id="my-records"><h2>My records</h2><button id="print-summary">Download patient summary PDF</button><details><summary>Health timeline</summary><ul id="timeline-list"></ul></details><details id="personal"><summary>Personal health planner</summary><p>Temporary entries; not sent to the EHR.</p><div id="planner"></div></details></section>
       <section>
         <h2>SMART Health Link</h2>
         <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server. Use synthetic sandbox data only. Anyone with the generated link may access the shared summary.</p>
@@ -540,7 +540,7 @@ function enhance(data){
  el('appointment-form').onsubmit=e=>{e.preventDefault();el('next-appointment').textContent=formatDate(el('appointment-date').value)+' — '+el('appointment-description').value.trim();};
 
  el('welcome').textContent='Welcome, '+formatName(data.patient);el('sync').textContent='Records retrieved: '+new Date().toLocaleString();
- setupDoseTracker(data); setupUpgrade(data); setupCareJourney(data);
+ setupDoseTracker(data); setupUpgrade(data); setupCareJourney(data); setupExternalFHIR();
 
  const groups=new Map();data.results.filter(r=>['final','amended','corrected'].includes(r.status)&&r.valueQuantity&&Number.isFinite(r.valueQuantity.value)&&!r.valueQuantity.comparator&&Number.isFinite(Date.parse(obsDate(r)))).forEach(r=>{let c=(r.code?.coding||[]).find(x=>x.code&&x.system);if(!c)return;let q=r.valueQuantity;let k=c.system+'|'+c.code+'|'+(q.system||'')+'|'+(q.code||q.unit||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
  let select=el('trend-select');for(let [k,rs] of groups){if(rs.length<2)continue;let o=node('option',codeText(rs[0].code)+' ('+(rs[0].valueQuantity.unit||rs[0].valueQuantity.code||'unit unspecified')+')',select);o.value=k;}
@@ -590,6 +590,36 @@ function setupUpgrade(data){syncAllergies();for(let k of Object.keys(specs))vita
 function exportData(data){let allergies=[...data.allergies,...[...el('reported-allergies').children].map(x=>({resourceType:'AllergyIntolerance',id:crypto.randomUUID(),patient:subject(),code:{text:x.dataset.name},reaction:x.dataset.reaction?[{manifestation:[{text:x.dataset.reaction}]}]:[],note:[{text:'Patient-reported; not verified'}]}))];return {...data,allergies,results:[...data.results,...localReadings],administrations:localAdmins};}
 function downloadBlob(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 async function downloadPDF(){if(!summary)throw Error('No summary');let {jsPDF}=await import('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm');let doc=new jsPDF(),y=18;function line(t){for(let l of doc.splitTextToSize(String(t).replace(/[^\x20-\x7E]/g,' '),180)){if(y>280){doc.addPage();y=18;}doc.text(l,15,y);y+=6;}}let d=exportData(summary);line('MyMedBridge - Patient Summary (educational prototype)');line(formatName(d.patient));line('DOB: '+formatDate(d.patient.birthDate));if(demoMode)line('Synthetic scenario: diabetic, low carbohydrate, low added sugar diet; simulated prescriptions.');line(coverage()||'Available source records');for(let [name,rows,fn] of [['Conditions',d.problems,r=>cleanCondition(r)+' ICD-10-CM: '+icd(r)],['Medications',d.medications,r=>medicationName(r)+' - '+frequency(r)],['Allergies',d.allergies,r=>codeText(r.code)+' '+(r.note||[]).map(n=>n.text).join(' ')],['Immunizations',d.immunizations.filter(recentVaccine),r=>codeText(r.vaccineCode)+' '+formatDate(r.occurrenceDateTime)],['Readings',d.results.filter(hasReading),r=>resultLine(r)+' '+(r.note||[]).map(n=>n.text).join(' ')],['Insulin administrations',localAdmins,r=>r.effectiveDateTime+' '+r.dosage.site.text+' '+r.dosage.dose.value+' units '+r.note[0].text]]){line(name);rows.forEach(r=>line(fn(r)));}line('Developed by Gerlinda Desrosiers');doc.save('MyMedBridge-patient-summary.pdf');}
+
+
+function setupExternalFHIR(){
+ const panel=el('external-fhir');panel.hidden=false;
+ const output=el('external-results'),status=el('external-status'),form=el('external-fhir-form');
+ let generation=0;
+ el('external-clear').onclick=()=>{generation++;output.replaceChildren();status.textContent='External results cleared.';};
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const base=el('external-base').value, id=el('external-patient').value.trim(), facility=el('external-facility').value;
+  if(!['https://hapi.fhir.org/baseR4','https://server.fire.ly/r4'].includes(base)||!/^[A-Za-z0-9.-]{1,64}$/.test(id))return;
+  const run=++generation;status.textContent='Retrieving public sandbox encounters...';
+  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+   const url=new URL(base+'/Encounter');url.searchParams.set('patient',id);url.searchParams.set('_count','20');
+   const response=await fetch(url,{headers:{Accept:'application/fhir+json'},credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const bundle=await response.json();if(bundle.resourceType!=='Bundle'||bundle.type!=='searchset')throw Error('Unexpected FHIR response');
+   if(run!==generation)return;
+   const rows=(bundle.entry||[]).map(e=>e.resource).filter(r=>r?.resourceType==='Encounter'&&(r.subject?.reference==='Patient/'+id||r.subject?.reference===base+'/Patient/'+id));
+   const card=node('article','',output);node('h3',facility+' — external sandbox (user-assigned label)',card);
+   node('p','Source: '+base+' | Synthetic ID: '+id+' | Identity not matched to signed-in patient',card);
+   rows.forEach(r=>node('p',(r.period?.start||'Date unavailable')+' | '+(r.type?.[0]?.text||r.type?.[0]?.coding?.[0]?.display||r.class?.display||r.class?.code||'Encounter')+' | '+(r.status||'Unknown status'),card));
+   if(!rows.length)node('p','No matching encounters returned on this page.',card);
+   if(bundle.link?.some(l=>l.relation==='next'))node('p','Additional pages exist; only the first page is displayed.',card);
+   status.textContent='Retrieved '+rows.length+' matching test encounters. External results are not merged into the patient record.';
+  }catch(err){if(run===generation)status.textContent='Connection unsuccessful: '+err.message+'. The server may be unavailable or block browser requests.';}
+  finally{clearTimeout(timeout);}
+ };
+}
 
 function setupCareJourney(data) {
   const panel=el('care-journey');
