@@ -178,7 +178,7 @@ document.getElementById("allergy-count").textContent = failed.has("AllergyIntole
         return (codeText(item.vaccineCode) || "Vaccine") + " — " + (item.occurrenceDateTime ? formatDate(item.occurrenceDateTime) : item.occurrenceString || "Date not recorded") + " | Status: " + (item.status || "Unknown");
       });
       var observations = data.results.filter(function(r) { return !["entered-in-error", "cancelled"].includes(r.status); });
-      renderVitals(observations.filter(isVital).filter(hasReading).sort(newest).slice(0,6));
+      renderVitals(latestVitals(observations.filter(isVital)).slice(0,6));
       renderLabs(observations.filter(function(r) { return !isVital(r) && hasReading(r) && (r.category || []).some(c => (c.coding || []).some(x => x.code === "laboratory")); }).sort(newest).slice(0,6));
       var types = {problems:"Condition", allergies:"AllergyIntolerance", medications:"MedicationRequest", immunizations:"Immunization", vitals:"Observation", results:"Observation"};
       Object.keys(types).forEach(function(id) {
@@ -429,6 +429,27 @@ function displayVital(r){
  if(hasCode(r.code,['8867-4']) && ['/min','{beats}/min','bpm'].includes(u))return prefix+v.toFixed(1)+' bpm';
  if(hasCode(r.code,['9279-1']) && ['/min','{breaths}/min'].includes(u))return prefix+v.toFixed(1)+' breaths/min';
  return valueText(r,false);
+}
+function latestVitals(items) {
+  const known = ["8480-6","8462-4","8867-4","9279-1","8310-5","8302-2","29463-7","39156-5","2708-6","59408-5"];
+  const seen = new Set();
+  return items.slice().sort((a,b) => {
+    const ad = Date.parse(obsDate(a)), bd = Date.parse(obsDate(b));
+    if (Number.isFinite(ad) && Number.isFinite(bd)) return bd-ad;
+    if (Number.isFinite(ad)) return -1;
+    if (Number.isFinite(bd)) return 1;
+    return newest(a,b);
+  }).filter(r => {
+    if (!hasReading(r) || !resultLine(r)) return false;
+    const coding = (r.code?.coding || []).filter(c => c.code && c.system);
+    const loinc = known.find(c => hasCode(r.code,[c])) || coding.find(c => c.system === "http://loinc.org")?.code;
+    const label = codeText(r.code).trim().toLowerCase();
+    const key = isBP(r) ? "blood-pressure-panel" : loinc ? "loinc:"+loinc : coding.length ? coding.map(c=>c.system+"|"+c.code).sort()[0] : label ? "label:"+label : null;
+    if (key === null) return true;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 function renderVitals(items){
  const list=document.getElementById('vitals');list.replaceChildren();
